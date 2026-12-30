@@ -1,14 +1,22 @@
 # 2d-character-zelva
 
-Skill Claude Code untuk menggambar tokoh 2D bergaya **komik tinta**: garis tinta bergoyang, goresan kuas, satu bayangan keras, cahaya tepi hangat, dan wajah yang ekspresif. Bisa **setengah badan** atau **badan penuh**.
+Skill Claude Code untuk menggambar tokoh 2D bergaya **komik tinta**: garis tinta bergoyang, goresan kuas, satu bayangan keras, cahaya tepi hangat, dan wajah yang ekspresif. Bisa **setengah badan** atau **badan penuh**, menghadap **depan, serong, atau samping**, wajahnya saja atau seluruh badannya.
 
 ![Dua belas tokoh contoh](contoh/tokoh.png)
 
 Tokohnya dirakit dari data JSON menjadi SVG dan PNG tembus pandang. Gambarnya dihitung kode, jadi tidak memakai AI gambar, tidak perlu internet, dan data yang sama selalu memberi hasil yang sama.
 
-*A Claude Code skill that draws original 2D characters in an ink comic style. Characters are assembled from JSON into SVG and transparent PNG, half-body or full-body, with five matching expressions, walk and run cycles, profile photos, and painted backgrounds. Docs are in Indonesian.*
+*A Claude Code skill that draws original 2D characters in an ink comic style. Characters are assembled from JSON into SVG and transparent PNG, half-body or full-body, facing front, three-quarter or in profile, with five matching expressions, walk and run cycles, profile photos, and painted backgrounds. Docs are in Indonesian.*
 
 ## Hasil
+
+**Tiga arah wajah:** depan, serong 45 derajat, dan samping.
+
+![Enam tokoh dari tiga arah](contoh/arah.png)
+
+**Seluruh badan ikut menoleh,** termasuk lengan, barang, kaki, dan rok.
+
+![Enam tokoh badan penuh dari tiga arah](contoh/arah-badan.png)
 
 **Badan penuh** dengan bawahan, alas kaki, dan enam sikap kaki: berdiri, santai, jalan, lari, lompat, duduk.
 
@@ -67,6 +75,12 @@ node scripts/gambar.mjs contoh/tokoh.json hasil --lembar --png
 # tokoh yang sama, badan penuh
 node scripts/gambar.mjs contoh/tokoh.json hasil-penuh --penuh --lembar --png
 
+# wajah serong
+node scripts/gambar.mjs contoh/tokoh.json hasil-serong --arah serong --lembar --png
+
+# seluruh badan menghadap samping
+node scripts/gambar.mjs contoh/sebadan.json hasil-samping --arah-badan samping --lembar --png
+
 # siklus jalan 12 bingkai
 node scripts/gambar.mjs contoh/sebadan.json hasil-jalan --tokoh pegawai --langkah 12 --png
 ```
@@ -103,6 +117,9 @@ Untuk badan penuh, tambahkan `"tubuh": "penuh"`. Bawahan dan alas kaki yang tida
 |---|---|
 | `--tokoh a,b` | hanya tokoh tertentu |
 | `--eks semua` | semua ekspresi, atau sebutkan: `senang,kesal` |
+| `--arah serong` | arah wajah: `depan`, `serong`, `samping` |
+| `--arah-badan samping` | arah seluruh tokoh: `depan`, `serong`, `samping` |
+| `--hadap kiri` | yang serong atau samping menghadap kiri |
 | `--penuh` | gambar badan penuh, tanpa mengubah data |
 | `--kaki duduk` | badan penuh dengan sikap kaki tertentu |
 | `--langkah 12` | siklus jalan atau lari, 4 sampai 24 bingkai |
@@ -132,6 +149,8 @@ contoh/               tokoh.json (setengah badan), sebadan.json (badan penuh), d
 scripts/gambar.mjs    perintah utama
 scripts/rakit.mjs     perakit tokoh: muka, rambut, baju, tangan, barang
 scripts/bawah.mjs     badan penuh: bawahan, kaki, alas kaki, telapak tangan
+scripts/arah.mjs      wajah serong dan samping
+scripts/badanarah.mjs badan dan lengan serong dan samping
 scripts/kain.mjs      warna dan motif kain
 scripts/kucing.mjs    kucing dalam tiga warna
 scripts/latar.mjs     latar bercat
@@ -141,7 +160,7 @@ scripts/geometri.mjs  kurva dan bentuk dasar
 
 ## Batasan
 
-- Badan dan wajah selalu menghadap depan, juga saat berjalan. Belum ada tampak samping atau belakang.
+- Belum ada tampak belakang.
 - Animasinya berupa rangkaian gambar jalan dan lari, bukan video. Kucing belum bisa berjalan.
 - Pada latar tinggi, sebagian benda di pinggir terpotong.
 - Jangan menempel banyak SVG langsung dalam satu halaman HTML, karena id di dalamnya bertabrakan. Pakai `<img>` atau PNG.

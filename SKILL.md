@@ -1,6 +1,6 @@
 ---
 name: 2d-character-zelva
-description: Draws original 2D characters in the "komik tinta" (ink comic) style as SVG and transparent PNG - wobbly dark ink lines, short brush ticks, one hard left shadow, warm rim light, big expressive heads, half-body or full-body (standing, walking, running, jumping, sitting), holding a prop or gesturing. Assembles a character from JSON (face, hair, hijab, hat, glasses, clothes, prop) with 5 matching expressions, trousers/skirts/sarongs and footwear, walk and run cycles for animation, profile photos, a cat, and painted backgrounds. Use when someone wants characters, avatars, NPC portraits, a cast sheet, expression sprites or a scene for a game, story, app or comic in this style, or says "gambar tokoh", "tokoh satu badan", "full body", "karakter 2D", "gaya zelva", "gaya komik tinta", "sprite ekspresi", "foto profil tokoh".
+description: Draws original 2D characters in the "komik tinta" (ink comic) style as SVG and transparent PNG - wobbly dark ink lines, short brush ticks, one hard left shadow, warm rim light, big expressive heads, half-body or full-body (standing, walking, running, jumping, sitting), holding a prop or gesturing, with the head alone or the whole body facing front, three-quarter (45 degrees) or side profile. Assembles a character from JSON (face, hair, hijab, hat, glasses, clothes, prop) with 5 matching expressions, trousers/skirts/sarongs and footwear, walk and run cycles for animation, profile photos, a cat, and painted backgrounds. Use when someone wants characters, avatars, NPC portraits, a cast sheet, expression sprites or a scene for a game, story, app or comic in this style, or says "gambar tokoh", "tokoh satu badan", "full body", "wajah samping", "wajah serong", "45 derajat", "profil", "karakter 2D", "gaya zelva", "gaya komik tinta", "sprite ekspresi", "foto profil tokoh".
 ---
 
 # 2d-character-zelva
@@ -41,8 +41,25 @@ node scripts/gambar.mjs tokoh.json hasil --tokoh kurir --langkah 12 --png # sikl
 - **Yang tidak ditulis diisi otomatis** menurut baju: jas mendapat celana sewarna dan pantofel, kebaya mendapat jarik dan selop, daster menjadi terusan, tokoh berjilbab mendapat rok, anak mendapat celana pendek. Tulis `bawahan` dan `alas` kalau ingin lain; bawaannya sepatu merah untuk banyak baju, jadi bedakan `warnaAlas` antartokoh.
 - **`kaki`** mengatur sikap (`berdiri` `santai` `jalan` `lari` `lompat` `duduk`), **`pose`** tetap mengatur tangan. Keduanya bebas dipadukan, misalnya `jalan` sambil `peluk` tas. Contoh: `contoh/sebadan.json` dan `contoh/sebadan.png`.
 - **Lantai di y=900**, sama untuk semua tokoh, jadi tokoh yang digambar terpisah bisa dijajarkan tanpa diatur ulang. Bayangan lantai muncul kalau memakai `--latar`; tanpa latar, nyalakan dengan `"bayangan": 1`.
-- **Badan menghadap depan** walau kakinya melangkah ke kanan. Untuk berjalan ke kiri pakai `"balik": 1`. Tampak samping dan tampak belakang belum ada.
+- **Untuk `jalan` dan `lari` pakai `"arahBadan": "samping"`** (atau `serong`), supaya badan, wajah, dan ayunan tangannya searah langkah. Tambahkan `"hadap": "kiri"` untuk berjalan ke kiri. Tampak belakang belum ada.
 - Foto profil (`--foto`) selalu sama dengan versi setengah badan.
+
+## Arah wajah dan badan
+
+`"arah"` memutar kepala saja, `"arahBadan"` memutar seluruh tokoh: kepala, badan, lengan, barang, kaki, rok, dan bangku. Bawaannya `depan`. Rambut, topi, jilbab, kacamata, kumis, dan ekspresi ikut menyesuaikan.
+
+```bash
+node scripts/gambar.mjs tokoh.json hasil --arah serong --lembar --png    # semua tokoh, sekitar 45 derajat
+node scripts/gambar.mjs tokoh.json hasil --arah samping --hadap kiri --png
+node scripts/gambar.mjs tokoh.json hasil --arah-badan samping --lembar --png  # seluruh badan ikut menoleh
+```
+
+- **`serong`** paling luwes: kedua mata terlihat, ekspresi tetap jelas. Pakai untuk percakapan dan tokoh yang menoleh ke barang atau data. **`samping`** untuk berjalan, berhadapan, dan melihat jauh.
+- **Hadapnya ke kanan.** `"hadap": "kiri"` membalik apa yang menoleh: hanya kepala bila yang dipakai `arah`, seluruh tokoh bila `arahBadan`. Cahaya tetap datang dari kanan.
+- **Dua tokoh berbicara:** yang kiri `arahBadan` serong, yang kanan sama dengan `hadap` kiri.
+- **Keduanya bisa dipadukan:** `"arahBadan": "samping", "arah": "serong"` untuk tokoh menyamping yang melirik penonton. Kalau `arah` tidak ditulis, wajah ikut badan.
+- **Badan `samping` mengubah pose:** `tunjuk` menunjuk ke depan, `peluk` membawa barang di depan perut, `sapa` memakai tangan jauh. Lencana, saku, dan sebagian isi kartu nama tidak terlihat. Kucing tidak punya arah.
+- Untuk animasi menoleh dengan `arah`, buat tiga gambar `depan`, `serong`, `samping` dari data yang sama lalu ganti cepat; badannya sama persis.
 
 ## Ciri gaya
 
@@ -71,6 +88,8 @@ Semua bentuk ada di `scripts/rakit.mjs`, dikelompokkan dalam `DEPAN`, `BELAKANG`
 - Koordinat penting: tengah badan x=361, mata x=331 dan 391 di y=192, mulut y=255, dagu y sekitar 286-300, bahu y sekitar 300-366. Barang yang diangkat berada di sekitar x=545, y=310; barang yang dipeluk di x 276-446, mulai y=404.
 - `benda(d, warna, opsi)` membuat bentuk lengkap dengan bayangan, cahaya tepi, dan garis. `hal(titik)` membuat bentuk mulus, `limb(titik, lebar)` tungkai, `gores(titik, tebal)` goresan kuas, `garis(d, tebal)` garis biasa.
 - Badan bawah ada di `scripts/bawah.mjs`: `bawah()` untuk bawahan dan sikap kaki, `kakiAlas()` untuk alas kaki, `tanganLepas()` untuk telapak tanpa barang. Pose tangan bebas ditambahkan di `GERAK` dalam `rakit.mjs`: siku, pergelangan, arah jari, bentuk tangan. Ujung baju y=578, pinggul 586, lantai 900. Warna dan motif kain ada di `scripts/kain.mjs`.
+- Badan menoleh ada di `scripts/badanarah.mjs`. Serong memakai rincian baju tampak depan yang digeser, jadi baju baru otomatis ikut. Samping digambar tersendiri: tambahkan rincian baju baru di `badanSamping()` dan pose tangan baru di `lenganSamping()`.
+- Kepala menoleh ada di `scripts/arah.mjs`. Rambut depan baru otomatis ikut lewat `petaRambut()` asal titiknya berurutan: cambang kiri, tepi luar searah jarum jam, cambang kanan, lalu garis rambut kembali ke kiri. Rambut belakang, topi, kumis, dan hidung baru perlu diperiksa di ketiga arah.
 - Sesudah mengubah kode, bandingkan SVG setengah badan sebelum dan sesudah; harus sama persis kalau yang diubah hanya badan penuh.
 - Urutan gambar menentukan tumpukan: yang di belakang ditulis lebih dulu.
 - Latar baru: tulis bentuk datar dalam satuan 360x260, lalu `pulas(isi, tinggiLantai, luarRuang)` dari `scripts/latar.mjs`. Sisakan bagian tengah kosong untuk tokoh.
@@ -98,3 +117,4 @@ const svg = tokoh(data, { latar: latar('kantor') });        // badan penuh: lata
 - [ ] Topi tinggi tidak terpotong di foto. Kalau terpotong, atur `potret: [x, y, sisi]`.
 - [ ] Warna baju tidak menyatu dengan latar.
 - [ ] Badan penuh: warna bawahan berbeda dari baju dan latar, alas kaki cocok dengan pekerjaannya, dan kaki menapak di lantai latar.
+- [ ] Wajah dan badan menoleh ke arah lawan bicara, barang, atau arah jalannya, bukan ke luar gambar.

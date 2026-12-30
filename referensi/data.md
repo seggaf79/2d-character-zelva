@@ -7,11 +7,14 @@ Semua kunci boleh dikosongkan. Warna ditulis `#rrggbb`. Kunci bertanda (1) diisi
 |---|---|
 | `nama` | teks alternatif gambar |
 | `g` | `L` atau `P`; hanya mengatur bulu lengan |
+| `arah` | `depan` (bawaan) `serong` (sekitar 45 derajat) `samping` (profil) |
+| `arahBadan` | `depan` (bawaan) `serong` `samping`; seluruh tokoh menoleh, wajahnya ikut kecuali `arah` ditulis |
+| `hadap` | `kanan` (bawaan) `kiri`, untuk `serong` dan `samping`; seluruh tokoh bila memakai `arahBadan`, selain itu kepalanya saja |
 | `muka` | `lonjong` `bulat` `kotak` `gemuk` `tirus` `panjang` `hati` `anak` |
 | `kulit` | warna |
 | `umur` | `0` muda, `1` paruh baya, `2` tua |
 | `mata` | `besar` `lentik` `biasa` `sayu` `sipit` `sipitL` (sipit lentik) `bulat` `lelah` |
-| `iris`, `lirik` | warna iris; arah lirikan dalam piksel, bawaan 5 (minus = kiri) |
+| `iris`, `lirik` | warna iris; arah lirikan dalam piksel, bawaan 5 (minus = kiri); tidak berlaku pada `samping` |
 | `alis`, `alisLurus` (1), `warnaAlis` | `tipis` `sedang` `tebal` `lebat` |
 | `hidung` | `besar` `pesek` `mancung` `kecil` `bulat` |
 | `bibir`, `mulutKecil` (1) | warna lipstik; mulut kecil untuk anak |

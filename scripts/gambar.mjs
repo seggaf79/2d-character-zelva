@@ -11,6 +11,9 @@ const BANTUAN = `Pakai: node gambar.mjs tokoh.json folder [pilihan]
   --penuh         gambar badan penuh, dari kepala sampai alas kaki (sama dengan "tubuh": "penuh")
   --kaki nama     sikap kaki badan penuh: ${PILIHAN.kaki.join('|')}
   --langkah n     siklus jalan (atau lari) n bingkai, 4 sampai 24, dari badan penuh
+  --arah nama     arah wajah: ${PILIHAN.arah.join('|')}
+  --arah-badan nama   seluruh tokoh ikut menoleh: ${PILIHAN.arahBadan.join('|')}
+  --hadap nama    kanan|kiri, untuk yang serong dan samping
   --latar nama    ${Object.keys(LATAR).join('|')} (bawaan: tembus pandang)
   --foto          juga buat foto profil persegi, garisnya lebih tebal
   --png           juga simpan PNG (butuh Chrome, Edge, atau Chromium)
@@ -19,7 +22,7 @@ const BANTUAN = `Pakai: node gambar.mjs tokoh.json folder [pilihan]
   --pilihan       tampilkan semua nilai yang bisa dipakai di JSON
 Isi JSON: { "id": { ...data tokoh }, "si-oren": { "kucing": 1 } }`;
 const arg = process.argv.slice(2), bendera = {}, letak = [];
-for (let i = 0; i < arg.length; i++) if (!arg[i].startsWith('--')) letak.push(arg[i]); else { const k = arg[i].slice(2); if (!['tokoh', 'eks', 'latar', 'lebar', 'penuh', 'kaki', 'langkah', 'foto', 'png', 'lembar', 'pilihan'].includes(k)) gagal(`Pilihan --${k} tidak dikenal.\n\n${BANTUAN}`); bendera[k] = ['tokoh', 'eks', 'latar', 'lebar', 'kaki', 'langkah'].includes(k) ? arg[++i] ?? gagal(`--${k} butuh nilai`) : true; }
+for (let i = 0; i < arg.length; i++) if (!arg[i].startsWith('--')) letak.push(arg[i]); else { const k = arg[i].slice(2); if (!['tokoh', 'eks', 'latar', 'lebar', 'arah', 'arah-badan', 'hadap', 'penuh', 'kaki', 'langkah', 'foto', 'png', 'lembar', 'pilihan'].includes(k)) gagal(`Pilihan --${k} tidak dikenal.\n\n${BANTUAN}`); bendera[k] = ['tokoh', 'eks', 'latar', 'lebar', 'arah', 'arah-badan', 'hadap', 'kaki', 'langkah'].includes(k) ? arg[++i] ?? gagal(`--${k} butuh nilai`) : true; }
 function gagal(p) { console.error(p); process.exit(1); }
 if (bendera.pilihan) { for (const [k, v] of Object.entries(PILIHAN)) console.log(`${k}: ${v.join(' ')}`); for (const [k, v] of Object.entries(BARANG_POSE)) console.log(`barang (pose ${k}): ${v.join(' ')}`); process.exit(); }
 if (letak.length !== 2) gagal(BANTUAN);
@@ -35,6 +38,10 @@ const langkah = bendera.langkah ? +bendera.langkah : 0;
 if (bendera.langkah && !(Number.isInteger(langkah) && langkah >= 4 && langkah <= 24)) gagal('--langkah harus 4 sampai 24');
 if (bendera.kaki && !PILIHAN.kaki.includes(bendera.kaki)) gagal(`Kaki "${bendera.kaki}" tidak dikenal. Pilihan: ${PILIHAN.kaki.join(', ')}`);
 if (langkah && bendera.kaki && !['jalan', 'lari'].includes(bendera.kaki)) gagal('--langkah hanya untuk --kaki jalan atau lari');
+for (const [b, k] of [['arah', 'arah'], ['arah-badan', 'arahBadan'], ['hadap', 'hadap']]) if (bendera[b]) {
+  if (!PILIHAN[k].includes(bendera[b])) gagal(`--${b} "${bendera[b]}" tidak dikenal. Pilihan: ${PILIHAN[k].join(', ')}`);
+  for (const id of ids) if (data[id] && !data[id].kucing) { data[id] = { ...data[id], [k]: bendera[b] }; if (k !== 'hadap' && ![data[id].arah, data[id].arahBadan].some((a) => a && a !== 'depan')) delete data[id].hadap; }
+}
 if (bendera.penuh || bendera.kaki || langkah) for (const id of ids) if (data[id] && !data[id].kucing) {
   const o = data[id] = { ...data[id], tubuh: 'penuh' };
   if (langkah && !['jalan', 'lari'].includes(o.kaki)) o.kaki = 'jalan'; if (bendera.kaki) o.kaki = bendera.kaki;
