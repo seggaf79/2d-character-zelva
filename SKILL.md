@@ -1,13 +1,13 @@
 ---
 name: 2d-character-zelva
-description: Draws original 2D characters in the "komik tinta" (ink comic) style as SVG and transparent PNG - wobbly dark ink lines, short brush ticks, one hard left shadow, warm rim light, big expressive heads, half-body or full-body (standing, walking, running, jumping, sitting), holding a prop or gesturing, with the head alone or the whole body facing front, three-quarter (45 degrees) or side profile. Assembles a character from JSON (face, hair, hijab, hat, glasses, clothes, prop) with 5 matching expressions, trousers/skirts/sarongs and footwear, walk and run cycles for animation, profile photos, a cat, and painted backgrounds. Use when someone wants characters, avatars, NPC portraits, a cast sheet, expression sprites or a scene for a game, story, app or comic in this style, or says "gambar tokoh", "tokoh satu badan", "full body", "wajah samping", "wajah serong", "45 derajat", "profil", "karakter 2D", "gaya zelva", "gaya komik tinta", "sprite ekspresi", "foto profil tokoh".
+description: Draws original 2D characters in the "komik tinta" (ink comic) style as SVG and transparent PNG - wobbly dark ink lines, short brush ticks, one hard left shadow, warm rim light, big expressive heads, half-body or full-body (standing, walking, running, jumping, sitting), holding a prop or gesturing, with the head alone or the whole body facing front, three-quarter (45 degrees) or side profile. Built from JSON (face, hair, clothes, prop) with 13 matching expressions (happy, furious, sad, shocked and more), trousers/skirts/sarongs and footwear, walk and run cycles, talking and blinking MP4 clips lip-synced to a voice recording, profile photos, a cat, and painted backgrounds. Use when someone wants characters, avatars, NPC portraits, a cast sheet, expression sprites or a scene for a game, story, app or comic in this style, or says "gambar tokoh", "full body", "wajah samping", "wajah serong", "profil", "karakter 2D", "gaya zelva", "gaya komik tinta", "sprite ekspresi", "foto profil tokoh", "tokoh bicara".
 ---
 
 # 2d-character-zelva
 
 Tokoh setengah badan atau badan penuh bergaya komik tinta, dirakit dari data JSON. Semuanya SVG yang dihitung kode: tidak memakai AI gambar, tidak perlu internet, dan hasilnya selalu sama untuk data yang sama.
 
-Butuh Node 18 ke atas. PNG butuh Chrome, Edge, atau Chromium yang sudah terpasang.
+Butuh Node 18 ke atas (22 untuk video). PNG butuh Chrome, Edge, atau Chromium yang sudah terpasang.
 
 ## Cara kerja
 
@@ -18,7 +18,7 @@ Butuh Node 18 ke atas. PNG butuh Chrome, Edge, atau Chromium yang sudah terpasan
    node scripts/gambar.mjs tokoh.json hasil --lembar --png
    ```
 4. **Lihat `hasil/lembar.png`** dan periksa menurut daftar di bawah. Perbaiki data, lalu ulangi.
-5. **Buat hasil akhir**, misalnya lima ekspresi beserta foto profil:
+5. **Buat hasil akhir**, misalnya semua ekspresi (13) beserta foto profil:
    ```bash
    node scripts/gambar.mjs tokoh.json hasil --eks semua --foto --png
    ```
@@ -26,6 +26,36 @@ Butuh Node 18 ke atas. PNG butuh Chrome, Edge, atau Chromium yang sudah terpasan
 Pilihan lain: `--tokoh a,b`, `--eks senang,kesal`, `--latar kantor`, `--lebar 1440`. `--pilihan` mencetak semua nilai yang sah. Salah ketik di JSON ditolak dengan pesan yang menyebut pilihan yang benar.
 
 Berkas hasilnya `{id}-{ekspresi}.svg` (kanvas 720x520, atau 720x940 untuk badan penuh) dan `{id}-{ekspresi}-foto.svg` (persegi, garis lebih tebal supaya terbaca di 40 px).
+
+## Ekspresi
+
+`netral` `senang` `tertawa` `malu` `licik` `kesal` `marah` `cemas` `kaget` `sedih` `menangis` `mengantuk` `bingung`. Berlaku untuk semua arah wajah dan untuk kucing.
+
+- **Pilih seperlunya.** Untuk dialog biasa cukup `netral,senang,kesal,sedih,kaget`; `--eks semua` membuat 13 gambar per tokoh.
+- **Bertingkat:** `senang` lalu `tertawa`, `kesal` lalu `marah`, `cemas` lalu `kaget`, `sedih` lalu `menangis`. Simpan yang kuat untuk puncak cerita.
+- `marah` `cemas` `kaget` `mengantuk` `bingung` memakai tanda komik di samping kepala, dan tanda itu keluar dari kotak muka.
+
+## Video: tokoh bicara
+
+`scripts/bicara.mjs` membuat MP4 dari satu tokoh dan satu rekaman suara. Tokoh berkedip, bernapas, mengangguk mengikuti suara, garis tintanya bergetar halus, dan mulutnya bergerak. Butuh ffmpeg dan Node 22.
+
+```bash
+node scripts/bicara.mjs tokoh.json hasil.mp4 --tokoh barista --suara rekaman.mp3 --latar rumah --eks 0:senang,4.3:kaget,5:sedih
+node scripts/bicara.mjs tokoh.json hasil.mp4 --suara rekaman.mp3 --rasio 9:16 --bingkai 1,4.5   # periksa dua bingkai dulu
+node scripts/bicara.mjs tokoh.json hasil.mov --suara rekaman.mp3     # tanpa latar: tembus pandang, untuk ditumpuk di editor
+```
+
+- **Waktu ekspresi** diambil dari jeda suara: `ffmpeg -i rekaman.mp3 -af silencedetect=-35dB:d=0.2 -f null -`. Ganti ekspresi sedikit sebelum kalimatnya mulai. Pergantian selalu ditutupi kedipan.
+- **Gerakan tangan:** `--gerak otomatis` memilih sikap tiap potongan kalimat menurut ekspresinya dan mencetak daftarnya, siap disalin dan diubah. Atau tulis sendiri: `--gerak 0.1:sapa,1.3:diam,4.35:wajah,8.55:sodor`.
+  - Satu tangan: `sapa` `jelas` `tunjuk` `jempol` `dada` `pikir` (tambah `-kiri` untuk tangan kiri gambar). Dua tangan: `bahu` `wajah` `tolak` `sorak` `pinggang`. Turun: `diam`. Khusus tokoh yang memegang barang: `sodor` `minum`; gerakan lainnya memakai tangan yang bebas.
+  - Mulai gerakan 0,1 sampai 0,2 detik sebelum katanya. Beri jarak sekitar 0,6 detik antargerakan, dan selingi `diam` supaya tidak ramai.
+  - Tidak bisa untuk kucing, `arahBadan` samping, pose `peluk` dan `genggam`, atau tokoh dengan `perut`. Ganti posenya ke `turun` di salinan JSON.
+  - Di bingkai tegak, gerakan lebar (`bahu`, `jelas`, `sodor`) membuat tokoh dikecilkan supaya tangannya muat.
+  - Render lebih lama: klip 10 detik sekitar satu setengah menit.
+- **Mulut mengikuti bunyi, bukan teks:** keras-pelan menentukan bukaan, nada menentukan bulat atau lebar. Suara harus bersih; musik dan bunyi latar ikut menggerakkan mulut, jadi campurkan sesudahnya.
+- **Tokoh diam** yang hanya berkedip dan bernapas: `--lama 5` tanpa `--suara`. Satu klip berisi satu tokoh; untuk percakapan, buat klip tiap tokoh lalu sambung.
+- **Kumis tebal** menutupi sebagian besar gerak mulut; pilih tokoh lain untuk yang banyak bicara.
+- Skill ini tidak membuat suara. Minta rekaman pengguna, atau tanyakan dulu sebelum mengirim naskahnya ke layanan suara.
 
 ## Badan penuh
 
@@ -85,6 +115,10 @@ Pegang ini juga saat menggambar bagian baru dengan tangan.
 
 Semua bentuk ada di `scripts/rakit.mjs`, dikelompokkan dalam `DEPAN`, `BELAKANG`, `TOPI`, `BARANG` (dipegang tinggi), `PELUK` (dua tangan), dan `PERUT` (tangan bawah). Tambahkan satu fungsi yang mengembalikan string SVG; pilihannya langsung dikenali pemeriksa data.
 
+- Ekspresi baru: isi alis di `POLA_EKSPRESI`, kelopak di `DAFTAR_SIPIT`, dan bola mata di `DAFTAR_MATA` (`scripts/tinta.mjs`), lalu mulutnya di `mulut()` (depan dan serong), `mulutSamping()` di `arah.mjs`, dan `kucing.mjs`. Tanda di samping kepala ada di `tanda()`. Jangan memanggil `ra()` atau `acak()` menurut ekspresi, supaya goresan badan tetap sama.
+- Bentuk mulut bicara ada di `mulutBicara()` (`rakit.mjs`), `mulutSamping()` (`arah.mjs`), dan `kucing.mjs`; dipilih lewat `atur({ bicara, kedip, getar })`.
+- Gerakan tangan ada di `scripts/gerak.mjs`: tambah satu baris di `SIKAP_TANGAN` (siku, pergelangan, arah jari, bentuk tangan), lalu daftarkan di `COCOK` bila boleh dipilih otomatis.
+- Lengan digambar `lenganMenyatu()`: garisnya hilang di dalam bahu dan menipis di ketiak. Pakai `lengan()` dari `alatLengan(o)` untuk pose baru; jangan menempel `limb` bergaris penuh di atas badan, hasilnya seperti sendi boneka.
 - Koordinat penting: tengah badan x=361, mata x=331 dan 391 di y=192, mulut y=255, dagu y sekitar 286-300, bahu y sekitar 300-366. Barang yang diangkat berada di sekitar x=545, y=310; barang yang dipeluk di x 276-446, mulai y=404.
 - `benda(d, warna, opsi)` membuat bentuk lengkap dengan bayangan, cahaya tepi, dan garis. `hal(titik)` membuat bentuk mulus, `limb(titik, lebar)` tungkai, `gores(titik, tebal)` goresan kuas, `garis(d, tebal)` garis biasa.
 - Badan bawah ada di `scripts/bawah.mjs`: `bawah()` untuk bawahan dan sikap kaki, `kakiAlas()` untuk alas kaki, `tanganLepas()` untuk telapak tanpa barang. Pose tangan bebas ditambahkan di `GERAK` dalam `rakit.mjs`: siku, pergelangan, arah jari, bentuk tangan. Ujung baju y=578, pinggul 586, lantai 900. Warna dan motif kain ada di `scripts/kain.mjs`.
@@ -104,7 +138,7 @@ const svg = tokoh(data, { latar: latar('kantor') });        // badan penuh: lata
 ## Untuk game
 
 - Pakai SVG lewat `<img>` atau panggang jadi PNG/WebP. **Jangan menempel banyak SVG langsung di satu halaman HTML**: id filter dan clipPath-nya bertabrakan, dan filternya berat kalau dihitung terus.
-- Goresan badan sama di semua ekspresi karena benihnya dari id. Jadi cukup simpan gambar netral utuh, lalu potongan muka untuk ekspresi lain (kotak `232 56 256 248`, lewat `atur({ muka: true })`). Kucing perlu gambar utuh, karena telinganya ikut bergerak.
+- Goresan badan sama di semua ekspresi karena benihnya dari id. Jadi cukup simpan gambar netral utuh, lalu potongan muka untuk ekspresi lain (kotak `232 56 256 248`, lewat `atur({ muka: true })`). Tanda komik `marah`, `cemas`, `kaget`, `mengantuk`, dan `bingung` bisa terpotong kotak itu; untuk kelimanya pakai gambar utuh. Kucing perlu gambar utuh, karena telinganya ikut bergerak.
 
 - Animasi jalan: `--langkah 8` sampai `12` menghasilkan `{id}-{ekspresi}-langkah00` dan seterusnya, berulang mulus, langkah 00 kaki terentang. Untuk jalan di video, 12 bingkai diputar 12 sampai 15 per detik, lalu tokohnya digeser: satu siklus menempuh kira-kira 256 satuan kanvas (lari 368). Panggang ke PNG dulu, jangan pakai SVG-nya langsung.
 
@@ -113,7 +147,7 @@ const svg = tokoh(data, { latar: latar('kantor') });        // badan penuh: lata
 - [ ] Tiap tokoh dikenali dari siluet dan barangnya tanpa membaca nama.
 - [ ] Rambut, topi, atau jilbab tidak menutup mata; kumis tidak menutup mulut saat `senang`.
 - [ ] Jari benar-benar menggenggam barang.
-- [ ] Lima ekspresi terbedakan di ukuran 40 px (lihat `-foto`).
+- [ ] Semua ekspresi terbedakan di ukuran 40 px (lihat `-foto`).
 - [ ] Topi tinggi tidak terpotong di foto. Kalau terpotong, atur `potret: [x, y, sisi]`.
 - [ ] Warna baju tidak menyatu dengan latar.
 - [ ] Badan penuh: warna bawahan berbeda dari baju dan latar, alas kaki cocok dengan pekerjaannya, dan kaki menapak di lantai latar.

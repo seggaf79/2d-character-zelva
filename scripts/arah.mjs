@@ -3,7 +3,7 @@
 import * as TT from './tinta.mjs';
 import { campur, gelapkan, terangkan, motif } from './kain.mjs';
 import { MUKA, lebarDi, isiMuka, telinga, mata, alis, HIDUNG, mulut, KUMIS, JENGGOT, DEPAN, BELAKANG, TOPI, LENSA, hijab, helaiKumis, warnaHelai, sisir } from './rakit.mjs';
-const { T, ra, hal, garis, gores, benda, defs, mataSenyum } = TT, C = 361;
+const { T, ra, hal, garis, gores, benda, defs } = TT, C = 361;
 export const ARAH = ['depan', 'serong', 'samping'];
 const tik = (cx, cy, r, c, w = 1.6) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c}" stroke="${T}" stroke-width="${w}"/>`;
 const sim = (n, f) => Array.from({ length: n }, (_, i) => f(i / (n - 1))).join('');
@@ -89,24 +89,34 @@ const helm = (o, sp) => { const c = o.warnaTopi, seri = sp ? 'M300,58h16l-6,60h-
 const HIDUNG_SAMPING = { mancung: [[435, 207], [450, 222], [442, 231], [427, 234]], besar: [[437, 204], [453, 217], [452, 232], [437, 238], [425, 237]], pesek: [[427, 209], [438, 222], [434, 231], [423, 234]], kecil: [[429, 210], [441, 219], [436, 229], [423, 233]], bulat: [[431, 208], [447, 216], [447, 229], [436, 235], [423, 235]] };
 /** Garis profil: dahi, hidung, bibir, dagu, rahang, tengkuk, lalu tengkorak. */
 function garisSamping(o) {
-  const b = o.muka, p = MUKA[b], a = p[0][0], z = p[p.length - 1][0], maju = { kotak: 4, gemuk: 2, panjang: 2, tirus: 1, hati: -3, anak: -6 }[b] ?? 0, rh = lebarDi(b, 262), buka = TT.EKS === 'senang' ? (o.kumis === 'tebal' ? 9 : 4) : 0;
+  const b = o.muka, p = MUKA[b], a = p[0][0], z = p[p.length - 1][0], maju = { kotak: 4, gemuk: 2, panjang: 2, tirus: 1, hati: -3, anak: -6 }[b] ?? 0, rh = lebarDi(b, 262), dasar = { senang: 4, tertawa: 9, marah: 6, menangis: 6, kaget: 10, mengantuk: 2 }[TT.EKS] ?? 0, bk = TT.BICARA ? { tutup: 0, kecil: 2, A: 8, E: 4, O: 8, U: 3 }[TT.BICARA] : dasar, buka = bk && o.kumis === 'tebal' ? bk + 5 : bk;
   return hal([[352, a - 2], [394, a + 5], [414, a + 20], [422, a + 38], [425, 162], [427, 173], [420, 188], ...HIDUNG_SAMPING[o.hidung ?? 'kecil'], [425, 242], [429, 249], [423, 255 + buka / 2], [427, 262 + buka], [419, 269 + buka], [421 + maju, 279 + buka], [413 + maju, z + buka], [392, z + 3], [366 - (rh - 40) * .3, z - 10], [346 - (rh - 40) * .3, 254], [324, 244], [306, 222], [293, 184], [291, 146], [302, a + 22], [322, a + 5]]);
 }
 function mataSamping(o) {
-  const j = o.mata ?? 'biasa', { EKS, sipit } = TT, cx = 401, y = 193, [h, kel, bulu, kantong] = { besar: [13.5, 0, 0, 0], lentik: [13, 0, 1, 0], biasa: [11, 2.5, 0, 0], sayu: [10.5, 5.5, 0, 1], sipit: [7, 1.5, 0, 0], sipitL: [8.4, 1.5, 1, 0], bulat: [16, 0, 0, 0], lelah: [10.5, 4.5, 0, 1] }[j];
-  if (EKS === 'senang' && !['besar', 'lentik', 'bulat'].includes(j)) return mataSenyum(cx, 191, 12) + (bulu ? garis('M413,196l7,-1M411,193l6,-5', 1.8) : '');
-  const lb = EKS === 'cemas' ? 2.4 : 0, L = kel + sipit * (h / 13), H = h + lb, d = `M${cx - 14},${y + 2}C${cx - 6},${y - H} ${cx + 4},${y - H - 2} ${cx + 11},${y - H * .72}Q${cx + 15},${y} ${cx + 10},${y + H * .8}C${cx + 2},${y + H} ${cx - 8},${y + H * .7} ${cx - 14},${y + 2}Z`, at = y - H * .8;
+  const j = o.mata ?? 'biasa', { sipit, MATA: E } = TT, cx = 401, y = 193, [h, kel, bulu, kantong] = { besar: [13.5, 0, 0, 0], lentik: [13, 0, 1, 0], biasa: [11, 2.5, 0, 0], sayu: [10.5, 5.5, 0, 1], sipit: [7, 1.5, 0, 0], sipitL: [8.4, 1.5, 1, 0], bulat: [16, 0, 0, 0], lelah: [10.5, 4.5, 0, 1] }[j];
+  if (TT.matanyaTutup(j)) return TT.mataTutup(cx, 191, 12, -1) + (bulu ? garis('M413,196l7,-1M411,193l6,-5', 1.8) : '');
+  const lb = E.lebar * .92, mi = E.miring, py = y + E.dy, dx = Math.min(1.5, Math.max(-5, E.dx * .5)), L = kel + sipit * (h / 13) + (TT.KEDIP ? h * .75 : 0), H = h + lb, d = `M${cx - 14},${y + 2}C${cx - 6},${y - H} ${cx + 4},${y - H - 2} ${cx + 11},${y - H * .72}Q${cx + 15},${y} ${cx + 10},${y + H * .8}C${cx + 2},${y + H} ${cx - 8},${y + H * .7} ${cx - 14},${y + 2}Z`, at = y - H * .8;
+  if (TT.KEDIP === 1) return `<path d="${d}" fill="${gelapkan(o.kulit, .1)}"/>` + gores([[cx - 16, y + 1], [cx - 1, y + h * .8], [cx + (bulu ? 16 : 12), y + h * .55]], bulu ? 4.8 : 4) + gores([[cx - 11, y - h - 2], [cx, y - h - 5], [cx + 11, y - h - 3]], 1.4);
   defs.push(`<clipPath id="ms"><path d="${d}"/></clipPath>`);
-  return `<path d="${d}" fill="#fff6e8"/><g clip-path="url(#ms)"><ellipse cx="${cx + 8}" cy="${y}" rx="5.4" ry="${(H * .7).toFixed(1)}" fill="${o.iris ?? '#5a3220'}"/><ellipse cx="${cx + 9.4}" cy="${y}" rx="3" ry="${(H * .4).toFixed(1)}" fill="${T}"/><circle cx="${cx + 9}" cy="${(y - H * .3).toFixed(1)}" r="1.9" fill="#fff"/><path d="M${cx - 20},${y - 30}H${cx + 20}V${at + L}Q${cx},${at + L - 3} ${cx - 20},${at + L + 4}Z" fill="${gelapkan(o.kulit, .16)}"/></g>` + garis(d, 1.2)
-    + gores([[cx - 17, y + 4], [cx - 3, at + Math.max(0, L) * .8 - lb * .4], [cx + (bulu ? 17 : 14), at + Math.max(0, L) * .8 - (bulu ? 4 : 0)]], bulu ? 4.8 : 3.8) + (bulu ? garis(`M${cx + 11},${at + 1}q6,-1 8,-7`, 1.8) : '') + gores([[cx - 11, y - h - 4], [cx, y - h - 7], [cx + 11, y - h - 5]], 1.4)
+  return `<path d="${d}" fill="#fff6e8"/><g clip-path="url(#ms)"><ellipse cx="${cx + 8 + dx}" cy="${py}" rx="${(5.4 * E.kecil).toFixed(1)}" ry="${(H * .7 * E.kecil).toFixed(1)}" fill="${o.iris ?? '#5a3220'}"/><ellipse cx="${cx + 9.4 + dx}" cy="${py}" rx="${(3 * E.kecil).toFixed(1)}" ry="${(H * .4 * E.kecil).toFixed(1)}" fill="${T}"/><circle cx="${cx + 9 + dx}" cy="${(py - H * .3 * E.kecil).toFixed(1)}" r="1.9" fill="#fff"/><path d="M${cx - 20},${y - 30}H${cx + 20}V${at + L + mi}Q${cx},${at + L - 3 + Math.abs(mi) * .5} ${cx - 20},${at + L + 4 - mi}Z" fill="${gelapkan(o.kulit, .16)}"/></g>` + garis(d, 1.2)
+    + gores([[cx - 17, y + 4], [cx - 3, at + Math.max(0, L) * .8 - lb * .4], [cx + (bulu ? 17 : 14), at + Math.max(0, L) * .8 - (bulu ? 4 : 0) + mi * .8]], bulu ? 4.8 : 3.8) + (bulu ? garis(`M${cx + 11},${at + 1}q6,-1 8,-7`, 1.8) : '') + gores([[cx - 11, y - h - 4], [cx, y - h - 7], [cx + 11, y - h - 5]], 1.4)
     + (kantong || o.umur > 1 ? gores([[cx - 12, y + 13], [cx - 1, y + 19], [cx + 10, y + 15]], 1.9) : '') + (o.umur > 0 ? garis(`M${cx - 20},${y + 2}l-8,3M${cx - 20},${y - 4}l-8,-2`, 1.2) : '');
 }
+/** Mulut terbuka dari samping. w = warna isi, st = garis tepi, x = geser untuk mulut kecil, gigi = gambar giginya. */
+const MULUT_SAMPING = {
+  tertawa: (w, st, x, gigi) => `<path d="M${384 + x},241Q408,252 429,249Q424,258 426,271Q414,281 401,274Q389,264 ${384 + x},241Z" fill="${w}" ${st}/>` + (!gigi ? '' : `<path d="M${391 + x},246Q410,254 426,251L423,259Q408,261 ${395 + x},254Z" fill="#fff6e4"/>`),
+  marah: (w, st, x, gigi) => `<path d="M${396 + x},271Q${397 + x},253 412,249Q421,247 429,249Q424,257 427,268Q412,264 ${396 + x},271Z" fill="${w}" ${st}/>` + (!gigi ? '' : `<path d="M${403 + x},254Q414,248 426,251L424,257Q412,255 ${401 + x},260Z" fill="#fff6e4"/>` + garis('M410,251v6M418,250v6', 1.3)),
+  menangis: (w, st, x, gigi) => `<path d="M${397 + x},272Q${395 + x},252 413,248Q422,247 429,249Q424,257 427,268Q412,265 ${397 + x},272Z" fill="${w}" ${st}/>`,
+  kaget: (w, st, x, gigi) => `<path d="M${409 + x / 2},252Q420,246 429,250Q424,259 427,272Q418,277 ${410 + x / 2},272Q405,262 ${409 + x / 2},252Z" fill="${w}" ${st}/>`,
+  mengantuk: (w, st, x, gigi) => `<path d="M${408 + x / 2},257Q418,249 429,250Q424,256 426,263Q416,268 ${408 + x / 2},257Z" fill="${w}" ${st}/>`,
+};
 function mulutSamping(o) {
-  const e = TT.EKS, b = o.bibir, dl = '#7a2030', st = `stroke="${T}" stroke-width="2.2" stroke-linejoin="round"`, y = o.kumis === 'tebal' ? (e === 'senang' ? 13 : 4) : 0, x = o.mulutKecil ? 8 : 0;
+  const e = TT.BICARA ? { tutup: (TT.LENGKUNG[TT.EKS] ?? 0) < -3 ? 'sedih' : 'netral', kecil: 'mengantuk', A: 'tertawa', E: (TT.LENGKUNG[TT.EKS] ?? 0) < 0 ? 'marah' : 'senang', O: 'kaget', U: 'mengantuk' }[TT.BICARA] : TT.EKS, b = o.bibir, dl = '#7a2030', st = `stroke="${T}" stroke-width="2.2" stroke-linejoin="round"`, buka = MULUT_SAMPING[e], y = o.kumis === 'tebal' ? (e === 'senang' || buka ? 13 : 4) : 0, x = o.mulutKecil ? 8 : 0;
   let m = '';
   if (e === 'senang') m = `<path d="M${394 + x},247Q412,253 428,250Q424,257 425,266Q418,272 408,268Q398,261 ${394 + x},247Z" fill="${b ?? dl}" ${st}/>` + (b ? `<path d="M400,251Q413,255 424,253Q421,259 421,264Q415,267 409,264Q403,259 400,251Z" fill="${dl}"/>` : '') + `<path d="M400,250.6Q414,254.6 425,252L423,258Q412,260 402,256Z" fill="#fff6e4"/>` + gores([[391 + x, 242], [391 + x, 247], [396 + x, 251]], 2);
+  else if (buka) m = buka(b ?? dl, st, x, !b) + (b ? taruh(`<g transform="translate(0 ${.22 * 258}) scale(1 .78)">${buka(dl, 'stroke="none"', x, true)}</g>`, 418, 418, .78) : '');
   else { const bibir = b ? `<path d="M${404 + x / 2},255Q414,248 429,248Q431,252 424,255Q431,260 426,264Q414,265 ${404 + x / 2},255Z" fill="${b}"/>` : '';
-    m = bibir + (e === 'kesal' ? gores([[400 + x, 263], [412, 256], [425, 255]], 3) + (o.umur > 0 ? gores([[406, 271], [412, 268], [419, 270]], 1.5) : '') : e === 'cemas' ? `<path d="M${402 + x},257Q413,249 426,252Q421,256 425,262Q412,266 ${402 + x},257Z" fill="${b ? dl : '#fff6e4'}" ${st}/>` : e === 'licik' ? gores([[396 + x, 246], [408, 257], [425, 255.6]], 3) + gores([[397 + x, 241], [392 + x, 245], [393 + x, 251]], 1.8) : gores([[401 + x, 254], [413, 257], [425, 255]], 2.7)); }
+    m = bibir + (e === 'kesal' ? gores([[396 + x, 269], [404 + x, 258], [414, 254], [426, 255]], 3.8) + (o.umur > 0 ? gores([[406, 271], [412, 268], [419, 270]], 1.5) : '') : e === 'cemas' ? `<path d="M${402 + x},257Q413,249 426,252Q421,256 425,262Q412,266 ${402 + x},257Z" fill="${b ? dl : '#fff6e4'}" ${st}/>` : e === 'licik' ? gores([[390 + x, 239], [402 + x, 254], [425, 256]], 3.8) + gores([[393 + x, 233], [386 + x, 237], [387 + x, 246]], 2.2) : e === 'sedih' ? gores([[401 + x, 268], [409 + x / 2, 258], [425, 255]], 3.2) : e === 'malu' ? gores([[398 + x, 251], [405 + x / 2, 258], [414, 254], [425, 256]], 2.9) : e === 'bingung' ? gores([[397 + x, 263], [406 + x / 2, 255], [415, 259], [426, 254]], 3.1) : gores([[401 + x, 254], [413, 257], [425, 255]], 2.7)); }
   return `<g transform="translate(0 ${y})">${m}</g>`;
 }
 const kumisSamping = (j, c) => ({ tebal: () => benda('M430,240Q414,237 398,248Q388,259 376,260Q386,274 406,270Q424,266 435,254Q436,245 430,240Z', c, { w: 2.1, rim: 3, isi: helaiKumis(22, 386, 432, 247, 13, T) }), sikat: () => benda('M428,239Q412,238 404,252Q414,257 432,252Q434,244 428,239Z', c, { w: 2, rim: 2, isi: helaiKumis(14, 408, 430, 242, 9, T) }), tipis: () => gores([[402, 254], [414, 245], [430, 245]], 4.4, c), lele: () => benda('M429,240Q412,238 402,254Q398,274 390,292Q406,288 412,268Q422,256 433,253Q434,244 429,240Z', c, { w: 2, rim: 2, isi: helaiKumis(14, 404, 430, 244, 10, T) }) })[j]();
@@ -114,7 +124,7 @@ const jenggotSamping = (j, c, z) => (j === 'kambing' ? benda(`M396,${z - 12}Q412
 function samping(o, p) {
   const tutup = !!o.kain, K = o.kulit, tua = o.umur > 1, z = MUKA[o.muka].at(-1)[0];
   const isi = `<ellipse cx="394" cy="228" rx="19" ry="13" fill="#e8553f" opacity=".${tua ? 5 : 42}"/>` + (o.umur > 0 ? gores([[416, 236], [404, 244], [400, 256]], 1.9) + gores([[400, 136], [410, 133], [419, 137]], 1.6) : '') + (tua ? gores([[392, 147], [406, 143], [421, 148]], 1.9) + gores([[380, 240], [376, 256], [382, 270]], 1.8) : '')
-    + (o.freckle ? garis('M388,221l2,1M396,226l2,1M404,220l2,1M392,232l2,1', 2.4, gelapkan(K, .35)) : '') + (o.tunas ? garis(sim(54, () => `M${ra(352, 424).toFixed(1)},${ra(246, 292).toFixed(1)}l${ra(-1, 1).toFixed(1)},2.4`), 1.2) : '') + (o.gelapRahang ? `<path d="M340,240Q380,262 432,240V312H330Z" fill="#46506a" opacity=".3"/>` : '');
+    + (o.freckle ? garis('M388,221l2,1M396,226l2,1M404,220l2,1M392,232l2,1', 2.4, gelapkan(K, .35)) : '') + (o.tunas ? garis(sim(54, () => `M${ra(352, 424).toFixed(1)},${ra(246, 292).toFixed(1)}l${ra(-1, 1).toFixed(1)},2.4`), 1.2) : '') + (o.gelapRahang ? `<path d="M340,240Q380,262 432,240V312H330Z" fill="#46506a" opacity=".3"/>` : '') + TT.rona([[394, 228]]);
   let t = (tutup ? '' : tengkuk(o)) + benda(garisSamping(o), K, { w: 2.4, rim: 5.5, tik: tua ? 14 : o.umur ? 8 : 0, kotak: [356, 240, 420, 290], sudut: 80, pj: 4.5, gelap: '#4a1830', bayang: kiri(o) ? `M470,196H420Q408,232 416,300H470Z` : 'M260,70H322C312,150 322,226 356,262Q372,284 400,304H260Z', isi });
   if (!tutup && o.depan && o.depan !== 'botak') t += DEPAN[o.depan](o, p); else if (!tutup && o.depan) t += botak(o, true);
   if (!tutup && o.topi !== 'helm' && !NUTUP.includes(o.depan)) t += taruh(telinga(o, -1).replace(gelapkan(o.kulit, .12), K), C - lebarDi(o.muka, 190), 354, .92);
@@ -122,7 +132,7 @@ function samping(o, p) {
   t += mataSamping(o) + mulutSamping(o);
   if (o.jenggot) t += jenggotSamping(o.jenggot, o.warnaJenggot ?? o.rambut, z) + (o.jenggot === 'lebat' ? mulutSamping(o) : '');
   if (o.kumis) t += kumisSamping(o.kumis, o.warnaKumis ?? o.rambut);
-  t += taruh(alis(o, 331, TT.EKS === 'licik' ? 1 : -1), 331, 402, TT.EKS === 'licik' ? -.8 : .8);
+  const kn = TT.POLA[3] ? 1 : -1; t += taruh(alis(o, 331, kn), 331, 402, -.8 * kn);   // alis yang terangkat sebelah dipakai di profil
   if (o.kacamata) t += kaca(o, [[404, .5]], o.kain || NUTUP.includes(o.depan) ? 378 : 352);
   if (o.tahiLalat) t += `<circle cx="408" cy="243" r="3" fill="${T}"/>`;
   if (tutup) return t + hijabSamping(o);

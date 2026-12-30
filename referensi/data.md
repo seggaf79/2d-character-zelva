@@ -88,7 +88,7 @@ Pose tangan bawaan mengikuti kaki: `ayun` untuk `jalan` dan `lari`, `sorak` untu
 `{ "si-oren": { "kucing": 1 } }`: 1 oranye, 2 abu-abu, 3 hitam putih.
 
 ## Ekspresi
-`netral` `senang` `kesal` `cemas` `licik`.
+`netral` `senang` `tertawa` `malu` `licik` `kesal` `marah` `cemas` `kaget` `sedih` `menangis` `mengantuk` `bingung`.
 
 ## Latar
 `kantor` `loket` `rumah` `dapur` `sekolah` `pelaminan` `hujan` `taman`.

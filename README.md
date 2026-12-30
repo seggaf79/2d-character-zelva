@@ -6,7 +6,7 @@ Skill Claude Code untuk menggambar tokoh 2D bergaya **komik tinta**: garis tinta
 
 Tokohnya dirakit dari data JSON menjadi SVG dan PNG tembus pandang. Gambarnya dihitung kode, jadi tidak memakai AI gambar, tidak perlu internet, dan data yang sama selalu memberi hasil yang sama.
 
-*A Claude Code skill that draws original 2D characters in an ink comic style. Characters are assembled from JSON into SVG and transparent PNG, half-body or full-body, facing front, three-quarter or in profile, with five matching expressions, walk and run cycles, profile photos, and painted backgrounds. Docs are in Indonesian.*
+*A Claude Code skill that draws original 2D characters in an ink comic style. Characters are assembled from JSON into SVG and transparent PNG, half-body or full-body, facing front, three-quarter or in profile, with thirteen matching expressions, walk and run cycles, profile photos, and painted backgrounds. Docs are in Indonesian.*
 
 ## Hasil
 
@@ -26,9 +26,15 @@ Tokohnya dirakit dari data JSON menjadi SVG dan PNG tembus pandang. Gambarnya di
 
 ![Delapan bingkai siklus jalan](contoh/langkah.png)
 
-**Lima ekspresi** (senang, netral, kesal, cemas, licik) dengan badan yang sama persis:
+**Tokoh bicara** menjadi video: berkedip, bernapas, mulutnya mengikuti rekaman suara, dan tangannya bergerak.
 
-![Lima ekspresi untuk empat tokoh](contoh/ekspresi.png)
+```bash
+node scripts/bicara.mjs contoh/tokoh.json hasil.mp4 --tokoh barista --suara rekaman.mp3 --latar rumah --eks 0:senang,4.3:kaget --gerak otomatis
+```
+
+**Tiga belas ekspresi** (netral, senang, tertawa, malu, licik, kesal, marah, cemas, kaget, sedih, menangis, mengantuk, bingung) dengan badan yang sama persis:
+
+![Tiga belas ekspresi untuk lima tokoh](contoh/ekspresi.png)
 
 **Delapan latar bercat**:
 
@@ -54,7 +60,8 @@ Untuk satu proyek saja, ganti tujuannya menjadi `.claude/skills/2d-character-zel
 
 Yang dibutuhkan:
 - Node.js 18 atau lebih baru. Tidak ada paket npm yang perlu dipasang.
-- Chrome, Edge, atau Chromium, hanya untuk membuat PNG. Kalau tidak ditemukan otomatis, isi `BROWSER_PATH`.
+- Node.js 22 dan ffmpeg, hanya untuk membuat video tokoh bicara.
+- Chrome, Edge, atau Chromium, untuk membuat PNG dan video. Kalau tidak ditemukan otomatis, isi `BROWSER_PATH`.
 
 ## Memakai lewat Claude
 

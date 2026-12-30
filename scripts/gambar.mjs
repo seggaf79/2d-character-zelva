@@ -2,7 +2,7 @@
 // Menggambar tokoh dari berkas JSON. Jalankan tanpa argumen untuk melihat bantuan.
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import { execFile } from 'node:child_process'; import { pathToFileURL } from 'node:url';
-import { atur, POLA_EKSPRESI } from './tinta.mjs'; import { tokoh, periksa, PILIHAN, BARANG_POSE } from './rakit.mjs'; import { kucing } from './kucing.mjs'; import { latar, LATAR } from './latar.mjs';
+import { cariPeramban } from './peramban.mjs'; import { atur, POLA_EKSPRESI } from './tinta.mjs'; import { tokoh, periksa, PILIHAN, BARANG_POSE } from './rakit.mjs'; import { kucing } from './kucing.mjs'; import { latar, LATAR } from './latar.mjs';
 
 const EKS = Object.keys(POLA_EKSPRESI);
 const BANTUAN = `Pakai: node gambar.mjs tokoh.json folder [pilihan]
@@ -67,9 +67,7 @@ if (bendera.lembar) {
 console.log(`${jadi.length} gambar di ${folder}`);
 
 if (bendera.png) {
-  const env = process.env, calon = [env.BROWSER_PATH, ...[env['PROGRAMFILES'], env['PROGRAMFILES(X86)'], env.LOCALAPPDATA].filter(Boolean).flatMap((p) => [`${p}/Google/Chrome/Application/chrome.exe`, `${p}/Microsoft/Edge/Application/msedge.exe`]),
-    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge', ...(env.PATH ?? '').split(path.delimiter).flatMap((p) => ['google-chrome', 'chromium', 'chromium-browser', 'microsoft-edge'].map((n) => path.join(p, n)))];
-  const peramban = calon.find((p) => p && fs.existsSync(p)); if (!peramban) gagal('SVG sudah jadi, tetapi Chrome/Edge/Chromium tidak ditemukan. Isi BROWSER_PATH dengan letaknya untuk membuat PNG.');
+  const peramban = cariPeramban(); if (!peramban) gagal('SVG sudah jadi, tetapi Chrome/Edge/Chromium tidak ditemukan. Isi BROWSER_PATH dengan letaknya untuk membuat PNG.');
   const kerja = fs.mkdtempSync(path.join(os.tmpdir(), 'zelva-')), antre = [...jadi]; let rusak = 0;
   const potret = async (no) => { for (let j; (j = antre.shift());) {
     const [n, w, h, lembar] = j, keluar = path.join(folder, `${n}.png`); let hal = path.join(folder, 'lembar.html'); fs.rmSync(keluar, { force: true });
