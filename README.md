@@ -103,3 +103,7 @@ scripts/geometri.mjs  kurva dan bentuk dasar
 - Tokoh hanya setengah badan dan menghadap depan. Belum ada seluruh badan, tampak samping, atau animasi.
 - Jangan menempel banyak SVG langsung dalam satu halaman HTML, karena id di dalamnya bertabrakan. Pakai `<img>` atau PNG.
 - Baju, penutup kepala, dan barangnya bernuansa Indonesia. Bagian lain bisa ditambahkan di `scripts/rakit.mjs`.
+
+## Lisensi
+
+[MIT](LICENSE) © 2026 Seggaf. Bebas dipakai, diubah, dan dijual, asal pemberitahuan hak cipta dan lisensinya ikut disertakan dalam salinan skill ini.
