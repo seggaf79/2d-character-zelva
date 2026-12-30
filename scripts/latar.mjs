@@ -28,16 +28,17 @@ export const LATAR = {
 };
 const LANTAI = { kantor: 168, loket: 206, rumah: 190, dapur: 190, sekolah: 206, pelaminan: 212, hujan: 176, taman: 176 };
 /** Latar siap pakai. */
-export const latar = (n) => { if (!LATAR[n]) throw new Error(`Latar "${n}" tidak dikenal. Pilihan: ${Object.keys(LATAR).join(', ')}`); return pulas(LATAR[n], LANTAI[n], n === 'hujan' || n === 'taman'); };
+export const latar = (n, penuh = false) => { if (!LATAR[n]) throw new Error(`Latar "${n}" tidak dikenal. Pilihan: ${Object.keys(LATAR).join(', ')}`); return pulas(LATAR[n], LANTAI[n], n === 'hujan' || n === 'taman', penuh); };
 
 /** Pulas gambar datar (satuan 360x260) menjadi latar bercat. lantai = tinggi garis lantai, luar = true untuk luar ruang. */
-export function pulas(isi, lantai = 200, luar = false) {
+export function pulas(isi, lantai = 200, luar = false, penuh = false) {
+  const TG = penuh ? 940 : 520, SK = penuh ? 3.66 : 2.04, GX = penuh ? -82 : -3.5;
   const kuas = (jml, y0, y1, c, w, pj, mir) => Array.from({ length: jml }, () => { const x = ra(-20, 700), y = ra(y0, y1), l = ra(.4, 1) * pj; return `<path d="M${x.toFixed(0)},${y.toFixed(0)}q${(l / 2).toFixed(0)},${ra(-4, 4).toFixed(1)} ${l.toFixed(0)},${(l * mir).toFixed(0)}" stroke="${c}" stroke-width="${ra(w * .4, w).toFixed(1)}" fill="none" stroke-linecap="round" opacity="${ra(.05, .13).toFixed(2)}"/>`; }).join('');
-  const lt = lantai * 2, dalam = !luar;
+  const lt = penuh ? Math.round((lantai - 2.5) * SK) : lantai * 2, dalam = !luar;
   const halus = Array.from({ length: 110 }, () => `M${ra(0, 720).toFixed(0)},${ra(0, lt).toFixed(0)}q${ra(-2, 2).toFixed(1)},6 ${ra(-3, 3).toFixed(1)},${ra(8, 18).toFixed(0)}`).join('');
-  return `<defs><filter id="cat" filterUnits="userSpaceOnUse" x="-30" y="-30" width="780" height="600" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="9" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation=".8"/><feColorMatrix type="saturate" values="1.7"/></filter>
+  return `<defs><filter id="cat" filterUnits="userSpaceOnUse" x="-30" y="-30" width="780" height="${TG + 80}" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="9" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation=".8"/><feColorMatrix type="saturate" values="1.7"/></filter>
     <linearGradient id="sinar" x1="0" y1="0" x2="1" y2=".75"><stop offset="0" stop-color="#fff0b0" stop-opacity=".5"/><stop offset=".45" stop-color="#fff0b0" stop-opacity="0"/><stop offset="1" stop-color="#3a2050" stop-opacity=".42"/></linearGradient>
     <radialGradient id="tengah" cx=".5" cy=".42" r=".7"><stop offset=".3" stop-color="#fff6d0" stop-opacity=".22"/><stop offset="1" stop-color="#2a1838" stop-opacity=".3"/></radialGradient></defs>
-    <g filter="url(#cat)"><rect x="-30" y="-30" width="780" height="600" fill="#777"/><g transform="scale(2.04) translate(-3.5 -2.5)">${isi}</g>${kuas(34, 0, lt, '#fff', 14, 120, .12)}${kuas(30, 0, lt, '#4a2a50', 14, 120, .12)}${kuas(34, lt, 520, '#fff', 9, 160, .02)}${kuas(46, lt, 520, '#2a1020', 11, 180, .02)}<g opacity=".28">${garis(halus, 1.2)}</g><path d="M-30,${lt}H750" stroke="#2a1020" stroke-width="7" opacity=".28"/>
-    ${dalam ? '<path d="M60,-20L250,-20L520,540L250,540Z" fill="#fff3c0" opacity=".13"/><path d="M290,-20L340,-20L620,540L560,540Z" fill="#fff3c0" opacity=".1"/>' : ''}<rect x="-30" y="-30" width="780" height="600" fill="url(#sinar)"/><rect x="-30" y="-30" width="780" height="600" fill="url(#tengah)"/></g>`;
+    <g filter="url(#cat)"><rect x="-30" y="-30" width="780" height="${TG + 80}" fill="#777"/><g transform="scale(${SK}) translate(${GX} -2.5)">${isi}</g>${kuas(34, 0, lt, '#fff', 14, 120, .12)}${kuas(30, 0, lt, '#4a2a50', 14, 120, .12)}${kuas(34, lt, TG, '#fff', 9, 160, .02)}${kuas(46, lt, TG, '#2a1020', 11, 180, .02)}<g opacity=".28">${garis(halus, 1.2)}</g><path d="M-30,${lt}H750" stroke="#2a1020" stroke-width="7" opacity=".28"/>
+    ${dalam ? '<path d="M60,-20L250,-20L520,540L250,540Z" fill="#fff3c0" opacity=".13"/><path d="M290,-20L340,-20L620,540L560,540Z" fill="#fff3c0" opacity=".1"/>' : ''}<rect x="-30" y="-30" width="780" height="${TG + 80}" fill="url(#sinar)"/><rect x="-30" y="-30" width="780" height="${TG + 80}" fill="url(#tengah)"/></g>`;
 }

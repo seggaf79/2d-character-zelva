@@ -1,0 +1,14 @@
+{
+  "warga": {"nama": "Warga", "tubuh": "penuh", "g": "L", "muka": "lonjong", "depan": "gelombang", "baju": {"jenis": "kemeja", "warna": "#6f9f8a"}, "kaki": "santai", "pose": "pinggang", "alas": "pantofel"},
+  "penyambut": {"nama": "Penyambut", "tubuh": "penuh", "g": "P", "muka": "hati", "kain": "#e0a63c", "baju": {"jenis": "kemeja", "warna": "#6e4a92"}, "pose": "sapa", "alas": "sandal"},
+  "pak-ustaz": {"nama": "Pak ustaz", "tubuh": "penuh", "g": "L", "muka": "kotak", "topi": "peci", "baju": {"jenis": "koko", "warna": "#f1ece0"}, "bawahan": {"jenis": "sarung"}, "pose": "tunjuk"},
+  "pegawai": {"nama": "Pegawai", "tubuh": "penuh", "g": "L", "muka": "tirus", "depan": "klimis", "baju": {"jenis": "jas", "warna": "#3a3f58", "dasi": "#c23b30"}, "kaki": "jalan"},
+  "pelari": {"nama": "Pelari", "tubuh": "penuh", "g": "P", "muka": "bulat", "belakang": ["kuncir"], "depan": "tarik", "baju": {"jenis": "kaos", "warna": "#c9473a", "pendek": 1}, "bawahan": {"jenis": "pendek", "warna": "#2b3c66"}, "kaki": "lari"},
+  "bocah-lompat": {"nama": "Bocah lompat", "tubuh": "penuh", "g": "L", "muka": "anak", "badan": "anak", "depan": "poni", "baju": {"jenis": "kaos", "warna": "#4f8fc0", "pendek": 1}, "kaki": "lompat"},
+  "bapak-duduk": {"nama": "Bapak duduk", "tubuh": "penuh", "g": "L", "muka": "gemuk", "badan": "gemuk", "depan": "botak", "kumis": "tebal", "baju": {"jenis": "batik", "warna": "#8f3b2e", "motif": "batik", "pendek": 1}, "kaki": "duduk", "alas": "sandal"},
+  "ibu-duduk": {"nama": "Ibu duduk", "tubuh": "penuh", "g": "P", "muka": "bulat", "kain": "#4f8f9c", "baju": {"jenis": "daster", "warna": "#d9698a", "motif": "bunga"}, "kaki": "duduk", "pose": "genggam"},
+  "pekebun": {"nama": "Pekebun", "tubuh": "penuh", "g": "L", "muka": "kotak", "badan": "kurus", "topi": "caping", "baju": {"jenis": "kaos", "warna": "#7f8a52", "pendek": 1}, "alas": "boot", "pose": "turun"},
+  "anak-pantai": {"nama": "Anak pantai", "tubuh": "penuh", "g": "P", "muka": "anak", "badan": "anak", "belakang": ["kepang"], "depan": "poniP", "baju": {"jenis": "polo", "warna": "#f0b93a", "pendek": 1}, "bawahan": {"jenis": "rokPendek", "warna": "#c9473a"}, "alas": "nyeker", "pose": "sorak"},
+  "guru-berangkat": {"nama": "Guru berangkat", "tubuh": "penuh", "g": "P", "muka": "hati", "kain": "#3f8f8a", "baju": {"jenis": "batik", "warna": "#8f3b2e", "motif": "batik"}, "kaki": "jalan", "pose": "peluk", "barang": "tas"},
+  "nenek-jalan": {"nama": "Nenek jalan", "tubuh": "penuh", "g": "P", "muka": "bulat", "umur": 2, "rambut": "#9296ac", "belakang": ["konde"], "depan": "tarik", "baju": {"jenis": "kebaya", "warna": "#97405f"}, "kaki": "jalan"}
+}

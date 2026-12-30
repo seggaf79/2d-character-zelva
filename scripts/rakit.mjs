@@ -1,12 +1,12 @@
 // Perakit tokoh gaya komik tinta: kepala, mata, rambut, baju, tangan, dan barang dipilih lewat data.
 import * as TT from './tinta.mjs';
 import { scallop } from './geometri.mjs';
+import { campur, gelapkan, terangkan, motif } from './kain.mjs';
+import { bawah, tanganLepas, lengkapi, ALAS, BAWAHAN, SIKAP, ujungBaju, pangkuan } from './bawah.mjs';
+export { campur };
 const { T, ra, hal, limb, garis, gores, benda, defs, jari, adegan, keringat, mataSenyum } = TT;
 const C = 361, KHA = '#c79a4e';
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-/** Campur dua warna; p = bagian warna kedua. */
-export const campur = (a, b, p) => { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * p).toString(16).padStart(2, '0')).join(''); };
-const gelapkan = (c, p = .18) => campur(c, '#3a1428', p), terangkan = (c, p = .2) => campur(c, '#ffe6b0', p);
 const sim = (n, f) => Array.from({ length: n }, (_, i) => f(n > 1 ? i / (n - 1) : 0)).join('');
 const tik = (cx, cy, r, c, w = 1.6) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c}" stroke="${T}" stroke-width="${w}"/>`;
 
@@ -138,28 +138,18 @@ function hijab(o) {
   }[o.model ?? 'segi']();
   return [luar + dalam, bawah];
 }
-function motif(j, c, [x0, y0, x1, y1], n) {
-  let t = ''; const kol = Math.max(2, Math.round(Math.sqrt(n * (x1 - x0) / (y1 - y0)))), bar = Math.ceil(n / kol);
-  for (let i = 0; i < kol * bar; i++) {
-    const x = x0 + (i % kol + (Math.floor(i / kol) % 2 ? .75 : .25)) * (x1 - x0) / kol, y = y0 + (Math.floor(i / kol) + .5) * (y1 - y0) / bar;
-    if (j === 'bunga') t += [0, 1, 2, 3, 4].map((k) => `<circle cx="${(x + 5.4 * Math.cos(k * 1.257)).toFixed(1)}" cy="${(y + 5.4 * Math.sin(k * 1.257)).toFixed(1)}" r="3.7" fill="${c}"/>`).join('') + `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="#d4493f"/>`;
-    else if (j === 'titik') t += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6" fill="${c}"/>`;
-    else if (j === 'batik') t += `<path d="M${x},${y - 12}q12,12 0,24q-12,-12 0,-24Z" fill="none" stroke="${c}" stroke-width="2.6"/><circle cx="${x}" cy="${y}" r="2.6" fill="${c}"/><path d="M${x + 14},${y - 5}q7,5 0,10M${x - 14},${y - 5}q-7,5 0,10" fill="none" stroke="${c}" stroke-width="2.2"/>`;
-  }
-  if (j === 'kotak') { for (let x = x0; x < x1; x += 26) t += `<path d="M${x},${y0}V${y1}" stroke="${c}" stroke-width="5" opacity=".6"/>`; for (let y = y0; y < y1; y += 26) t += `<path d="M${x0},${y}H${x1}" stroke="${c}" stroke-width="5" opacity=".6"/>`; }
-  if (j === 'garis') for (let x = x0; x < x1; x += 20) t += `<path d="M${x},${y0}V${y1}" stroke="${c}" stroke-width="4" opacity=".75"/>`;
-  if (j === 'lurik') for (let y = y0; y < y1; y += 30) t += `<path d="M${x0},${y}H${x1}V${y + 13}H${x0}Z" fill="${c}"/>`;
-  return t;
-}
 const LEBAR = { kurus: .9, sedang: 1, gemuk: 1.13, anak: .78 };
+/** Badan utuh: meramping di pinggang. Baju terusan melebar sampai betis. */
+const badanPenuh = (o, x, dy, Y) => { const g = o.goyang ?? 0, bw = o.bawahan.jenis === 'terusan' && o.kaki === 'duduk' ? `C${x(232)},550 ${x(222)},580 ${x(222)},620C${x(222)},660 ${x(236)},700 ${x(236)},${Y}Q361,${Y + 14} ${x(486)},${Y}C${x(486)},700 ${x(500)},660 ${x(500)},620C${x(500)},580 ${x(490)},550 ${x(476)},520` : o.bawahan.jenis === 'terusan' ? `C${x(248)},580 ${x(218) + g * .5},${Y - 90} ${x(204) + g},${Y}Q361,${Y + 16} ${x(518) + g},${Y}C${x(504) + g * .5},${Y - 90} ${x(474)},580 ${x(476)},520` : `L${x(240)},${Y}Q361,${Y + 9} ${x(482)},${Y}L${x(476)},520`;
+  return `M${x(302)},${294 + dy}C${x(264)},${304 + dy} ${x(230)},${322 + dy} ${x(212)},${366 + dy}C${x(212)},412 ${x(242)},452 ${x(246)},520${bw}C${x(480)},452 ${x(510)},412 ${x(510)},${366 + dy}C${x(492)},${322 + dy} ${x(458)},${304 + dy} ${x(420)},${294 + dy}Z`; };
 function badan(o) {
-  const b = o.baju, k = LEBAR[o.badan ?? 'sedang'], x = (n) => C + (n - C) * k, c = b.warna, dy = o.badan === 'anak' ? 16 : 0;
-  const isiMotif = b.motif ? motif(b.motif, b.warnaMotif ?? '#fff1cf', [x(190), 310, x(532), 530], b.motif === 'batik' ? 34 : 44) : '';
-  const d = `M${x(302)},${294 + dy}C${x(264)},${304 + dy} ${x(230)},${322 + dy} ${x(212)},${366 + dy}C${x(200)},410 ${x(194)},460 ${x(192)},545H${x(530)}C${x(528)},460 ${x(522)},410 ${x(510)},${366 + dy}C${x(492)},${322 + dy} ${x(458)},${304 + dy} ${x(420)},${294 + dy}Z`;
-  let t = benda(d, c, { w: 2.4, tik: 60, kotak: [x(200), 320, x(520), 520], sudut: 80, pj: 10, rim: 6.5, bayang: `M150,280H${x(268)}C${x(256)},360 ${x(262)},440 ${x(268)},545H150ZM296,292H426C428,324 400,348 361,348C322,348 294,324 296,292Z`,
+  const Y = ujungBaju(o), penuh = !!o.penuh, b = o.baju, k = LEBAR[o.badan ?? 'sedang'], x = (n) => C + (n - C) * k, c = b.warna, dy = o.badan === 'anak' ? 16 : 0, SB = penuh ? 280 : 268, YC = penuh ? Math.min(Y + 62, 640) : 545;
+  const isiMotif = b.motif ? motif(b.motif, b.warnaMotif ?? '#fff1cf', [x(190), 310, x(532), penuh ? Y : 530], (b.motif === 'batik' ? 34 : 44) * (penuh ? (Y - 310) / 220 : 1)) : '';
+  const d = penuh ? badanPenuh(o, x, dy, Y) : `M${x(302)},${294 + dy}C${x(264)},${304 + dy} ${x(230)},${322 + dy} ${x(212)},${366 + dy}C${x(200)},410 ${x(194)},460 ${x(192)},545H${x(530)}C${x(528)},460 ${x(522)},410 ${x(510)},${366 + dy}C${x(492)},${322 + dy} ${x(458)},${304 + dy} ${x(420)},${294 + dy}Z`;
+  let t = benda(d, c, { w: 2.4, tik: penuh ? Math.round(60 * (Y - 320) / 200) : 60, kotak: [x(200), 320, x(520), penuh ? Y : 520], sudut: 80, pj: 10, rim: 6.5, bayang: `M150,280H${x(SB)}C${x(SB - 12)},360 ${x(SB - 6)},440 ${x(SB)},${Y}H150ZM296,292H426C428,324 400,348 361,348C322,348 294,324 296,292Z`,
     isi: isiMotif + gores([[x(246), 384], [x(262), 404], [x(262), 432]], 2.6) + gores([[x(474), 378], [x(460), 400], [x(464), 430]], 2.6) });
   const j = b.jenis, hj = !!o.kain, gl = gelapkan(c, .2), tr = campur(c, '#ffe6b0', .16);
-  const kancing = (y0 = 372) => garis('M361,352C363,390 363,440 362,545', 2) + [y0, y0 + 34, y0 + 68, y0 + 102].map((y) => tik(366, y, 3, gelapkan(c, .4), 1.2)).join('');
+  const kancing = (y0 = 372) => garis(`M361,352C363,390 363,440 362,${Y}`, 2) + [y0, y0 + 34, y0 + 68, y0 + 102].map((y) => tik(366, y, 3, gelapkan(c, .4), 1.2)).join('');
   const kerah = (w) => benda('M314,298L361,352L336,380L290,322Q300,306 314,298Z', w, { w: 2, rim: 0 }) + benda('M408,298L361,352L386,380L432,322Q422,306 408,298Z', w, { w: 2, rim: 3 });
   const leher = hj ? '' : benda(`M326,${256}C326,290 320,306 310,314L361,356L412,314C402,306 396,290 396,256Z`, o.kulit, { w: 2, rim: 3, bayang: 'M318,250H404V294C390,314 332,314 318,294Z', gelap: '#3a1024', isi: o.umur > 1 ? gores([[330, 300], [361, 312], [392, 300]], 1.9) : '' }) + (o.umur > 1 ? '' : garis('M346,320q8,7 15,9M376,320q-8,7 -15,9', 1.2));
   if (j === 'dinas' || j === 'putih') {
@@ -168,15 +158,17 @@ function badan(o) {
   } else if (j === 'kemeja' || j === 'batik') t += leher + (hj ? '' : kerah(tr)) + kancing(384) + (b.saku ? garis('M398,396h42v32q-21,10 -42,0Z', 1.6) + (b.pulpen ? garis('M412,386v24', 5) + garis('M412,386v24', 2.6, '#3f73c4') : '') : '');
   else if (j === 'koko') t += leher + (hj ? '' : benda('M310,300Q330,330 361,342Q392,330 412,300L418,314Q398,346 361,358Q324,346 304,314Z', tr, { w: 2, rim: 2 })) + garis('M352,356V452H370V356', 1.7) + [374, 400, 426].map((y) => tik(361, y, 3, '#f0b93a', 1.2)).join('') + garis('M344,372v66M378,372v66', 2.4, b.bordir ?? '#d99a3c');
   else if (j === 'kaos' || j === 'polo') t += leher + (hj ? '' : j === 'polo' ? kerah(gl) + garis('M352,360V404H370V358', 1.6) + tik(361, 378, 2.6, '#fff') : benda('M306,300Q326,340 361,346Q396,340 416,300L426,308Q404,356 361,360Q318,356 296,308Z', gl, { w: 2, rim: 2 })) + (b.tulisan ? `<text x="361" y="424" text-anchor="middle" font-family="Fredoka,'Segoe UI',sans-serif" font-weight="700" font-size="28" fill="${b.warnaTulisan ?? '#fff1cf'}">${TT.aman(TT.KECIL ? '' : b.tulisan)}</text>` : '');
-  else if (j === 'jaket') t += leher + (hj ? '' : benda('M298,300Q312,330 361,352L356,378Q306,360 282,318Z', gl, { w: 2, rim: 0 }) + benda('M424,300Q410,330 361,352L366,378Q416,360 440,318Z', gl, { w: 2, rim: 3 })) + garis('M361,366V545', 5) + garis('M361,366V545', 2, '#e9dcc0') + (b.pita ? `<path d="M${x(204)},430H${x(520)}V446H${x(198)}Z" fill="${b.pita}" opacity=".95"/>` : '');
-  else if (j === 'jas') t += leher + benda('M322,304L361,350L400,304L420,330L378,430H344L302,330Z', b.dalam ?? '#f6efdf', { w: 1.8, rim: 0, gelap: '#4a4a80', bayang: 'M296,290H340L352,440H330Z' }) + (hj ? '' : kerah('#f6efdf')) + (b.dasi ? benda('M352,352h18l5,14l-6,8l12,70l-20,20l-20,-20l12,-70l-6,-8Z', b.dasi, { w: 1.9, rim: 2.4 }) : '') + benda('M300,302L344,436L336,545H250L276,386L250,372L284,316Z', tr, { w: 2, rim: 0, bayang: 'M240,290H296L300,545H240Z' }) + benda('M422,302L380,436L388,545H474L448,386L474,372L438,316Z', tr, { w: 2, rim: 3 }) + (b.pin ? tik(424, 372, 6, '#f0b93a') : '');
-  else if (j === 'kebaya') t += leher + (hj ? '' : benda('M304,300Q316,360 361,412Q406,360 418,300L432,312Q420,376 361,440Q302,376 290,312Z', b.warnaMotif ?? '#fff1cf', { w: 2, rim: 2 })) + garis('M361,430V545', 1.8) + tik(361, 440, 5, '#f0b93a');
+  else if (j === 'jaket') t += leher + (hj ? '' : benda('M298,300Q312,330 361,352L356,378Q306,360 282,318Z', gl, { w: 2, rim: 0 }) + benda('M424,300Q410,330 361,352L366,378Q416,360 440,318Z', gl, { w: 2, rim: 3 })) + garis(`M361,366V${Y}`, 5) + garis(`M361,366V${Y}`, 2, '#e9dcc0') + (b.pita ? `<path d="${penuh ? `M${x(234)},430H${x(488)}L${x(486)},446H${x(236)}Z` : `M${x(204)},430H${x(520)}V446H${x(198)}Z`}" fill="${b.pita}" opacity=".95"/>` : '');
+  else if (j === 'jas') t += leher + benda('M322,304L361,350L400,304L420,330L378,430H344L302,330Z', b.dalam ?? '#f6efdf', { w: 1.8, rim: 0, gelap: '#4a4a80', bayang: 'M296,290H340L352,440H330Z' }) + (hj ? '' : kerah('#f6efdf')) + (b.dasi ? benda('M352,352h18l5,14l-6,8l12,70l-20,20l-20,-20l12,-70l-6,-8Z', b.dasi, { w: 1.9, rim: 2.4 }) : '') + benda('M300,302L344,436L336,${Y}H250L276,386L250,372L284,316Z', tr, { w: 2, rim: 0, bayang: 'M240,290H296L300,${Y}H240Z' }) + benda('M422,302L380,436L388,${Y}H474L448,386L474,372L438,316Z', tr, { w: 2, rim: 3 }) + (b.pin ? tik(424, 372, 6, '#f0b93a') : '');
+  else if (j === 'kebaya') t += leher + (hj ? '' : benda('M304,300Q316,360 361,412Q406,360 418,300L432,312Q420,376 361,440Q302,376 290,312Z', b.warnaMotif ?? '#fff1cf', { w: 2, rim: 2 })) + garis(`M361,430V${Y}`, 1.8) + tik(361, 440, 5, '#f0b93a');
   else if (j === 'daster') t += leher + (hj ? '' : benda('M300,300Q322,350 361,354Q400,350 422,300L434,310Q410,372 361,374Q312,372 288,310Z', b.pinggir ?? '#fff1cf', { w: 2, rim: 2 }));
-  if (b.celemek) t += benda(`M308,386H414L424,545H298Z`, b.celemek, { w: 2.2, rim: 3, isi: garis('M322,440h78v54h-78Z', 1.6) }) + garis(`M312,388L${x(268)},312M410,388L${x(454)},312`, 7) + garis(`M312,388L${x(268)},312M410,388L${x(454)},312`, 4, b.celemek);
-  if (b.rompi) t += [-1, 1].map((s) => benda(`M${C + s * 46},308L${C + s * 104 * k},322L${C + s * 116 * k},545H${C + s * 30}V420Z`, b.rompi, { w: 2.2, rim: s > 0 ? 4 : 0, isi: garis(`M${C + s * 52},440h${s * 44}v40h${-s * 44}Z`, 1.6) })).join('');
+  if (penuh && o.bawahan.jenis === 'terusan' && o.kaki === 'duduk') t += pangkuan(k, 652 - dy * 2);
+  if (penuh && o.bawahan.jenis === 'terusan' && o.kaki !== 'duduk') t += [-70, -20, 36, 82].map((n, i) => gores([[x(C + n * .7), 560 + i % 2 * 24], [x(C + n * 1.05) + o.goyang * .5, 690], [x(C + n * 1.35) + o.goyang, Y - 8 - i % 2 * 26]], 2.4)).join('');
+  if (b.celemek) t += benda(`M308,386H414L424,${YC}H298Z`, b.celemek, { w: 2.2, rim: 3, isi: garis('M322,440h78v54h-78Z', 1.6) }) + garis(`M312,388L${x(268)},312M410,388L${x(454)},312`, 7) + garis(`M312,388L${x(268)},312M410,388L${x(454)},312`, 4, b.celemek);
+  if (b.rompi) t += [-1, 1].map((s) => benda(`M${C + s * 46},308L${C + s * 104 * k},322L${C + s * 116 * k},${Y}H${C + s * 30}V420Z`, b.rompi, { w: 2.2, rim: s > 0 ? 4 : 0, isi: garis(`M${C + s * 52},440h${s * 44}v40h${-s * 44}Z`, 1.6) })).join('');
   if (o.kalung) t += hj ? '' : `<path d="M330,312Q361,354 392,312" fill="none" stroke="${T}" stroke-width="5"/><path d="M330,312Q361,354 392,312" fill="none" stroke="${o.kalung}" stroke-width="3"/>` + tik(361, 336, 5, o.kalung);
   if (o.idcard) t += garis('M310,316L356,424M412,316L366,424', 5) + garis('M310,316L356,424M412,316L366,424', 3, o.idcard) + benda('M338,424H384V486H338Z', '#f6efdf', { w: 2, rim: 0, isi: `<path d="M338,424H384V440H338Z" fill="${o.idcard}"/><circle cx="361" cy="456" r="8" fill="${o.kulit}"/><path d="M347,480q14,-20 28,0Z" fill="${c}"/>` });
-  if (o.selempang) t += benda(`M${x(252)},322L${x(292)},304L${x(500)},545H${x(440)}Z`, o.selempang, { w: 2, rim: 3 });
+  if (o.selempang) t += benda(`M${x(252)},322L${x(292)},304L${x(penuh ? 478 : 500)},${Y}H${x(penuh ? 418 : 440)}Z`, o.selempang, { w: 2, rim: 3 });
   if (o.sarung) t += benda(hal([[x(420), 298], [x(470), 312], [x(484), 380], [x(478), 470], [x(436), 474], [x(430), 380], [x(400), 320]]), o.sarung, { w: 2, rim: 4, isi: motif('kotak', '#fff1cf', [390, 290, 500, 480], 9) });
   if (o.syal) t += benda('M296,296Q361,344 426,296L440,322Q361,376 282,322Z', o.syal, { w: 2.2, rim: 3 }) + benda('M390,336L424,326L436,420L404,426Z', o.syal, { w: 2.2, rim: 3, isi: garis('M408,400v24M418,398v24M428,396v24', 1.4) });
   return t;
@@ -239,6 +231,15 @@ const PELUK = {
   tas: (o) => garis('M318,416Q320,372 361,372Q402,372 404,416', 9) + garis('M318,416Q320,372 361,372Q402,372 404,416', 5.4, gelapkan(o.warnaBarang ?? '#8a5434')) + wadah(o.warnaBarang ?? '#8a5434', 'M272,412H450L458,545H264Z') + benda('M344,412H378V444L361,456L344,444Z', gelapkan(o.warnaBarang ?? '#8a5434'), { w: 1.9, rim: 0 }) + tik(361, 440, 4.6, '#f0b93a', 1.3),
 };
 // ---------- tangan
+/** Pose tangan lepas: [sisi, siku, pergelangan, arah jari, bentuk tangan]. x dihitung dari tengah badan ke luar. */
+const TURUN = (s) => [s, [159, 446], [153, 528], [0, 1], 'rileks'];
+const GERAK = {
+  sapa: () => [TURUN(-1), [1, [196, 408], [206, 316], [.12, -1], 'buka']],
+  tunjuk: () => [TURUN(-1), [1, [196, 412], [198, 320], [0, -1], 'tunjuk']],
+  sorak: () => [-1, 1].map((s) => [s, [206, 336], [214, 240], [.18, -1], 'buka']),
+  pinggang: () => [-1, 1].map((s) => [s, [212, 440], [142, 506], [-1, .45], 'rileks']),
+  ayun: (o) => { const f = (o.fase ?? 0) * 2 * Math.PI; return [-1, 1].map((s) => { const a = -s * Math.cos(f) * .42 * (o.kaki === 'lari' ? 1.7 : 1), tekuk = (o.kaki === 'lari' ? 1.35 : .3) + Math.max(0, a) * .5, ex = 134 + s * 82 * Math.sin(a) + 16, ey = 368 + 82 * Math.cos(a), b = a + tekuk, d = [s * Math.sin(b), Math.cos(b)]; return [s, [ex, ey], [ex + 84 * d[0], ey + 84 * d[1]], d, o.kaki === 'lari' ? 'kepal' : 'rileks']; }); },
+};
 function tangan(o) {
   const c = o.baju.lengan ?? o.baju.warna, pendek = o.baju.pendek, K = o.kulit, k = LEBAR[o.badan ?? 'sedang'], X = (n) => C + (n - C) * k, tr = campur(c, '#ffe6b0', .16);
   const mt = (kotak) => (o.baju.motif && !o.baju.lengan ? motif(o.baju.motif, o.baju.warnaMotif ?? '#fff1cf', kotak, 9) : '');
@@ -250,7 +251,11 @@ function tangan(o) {
       + benda(limb([a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]], [w[0], w[1] * 1.12], 'round', 'flat'), c, { w: 2.3, rim: s > 0 ? 5 : 0, isi: mt([Math.min(a[0], b[0]) - 30, a[1] - 20, Math.max(a[0], b[0]) + 30, b[1] + 20]) })
       + benda(limb([b, d], [w[1] * .8, w[2] * .92], 'round', ujung), K, { w: 2.2, rim: s > 0 ? 4 : 0, tik: o.g === 'L' ? 12 : 0, kotak: [Math.min(b[0], d[0]) - 8, Math.min(b[1], d[1]), Math.max(b[0], d[0]) + 8, Math.max(b[1], d[1])], pj: 5 })
     : benda(limb([a, b, d], w, 'round', ujung), c, { w: 2.3, rim: s > 0 ? 5.5 : 0, tik: 16, kotak: [Math.min(a[0], b[0], d[0]) - 16, a[1], Math.max(a[0], b[0], d[0]) + 16, Math.max(b[1], d[1])], sudut: 60, pj: 9, isi: mt([Math.min(a[0], b[0], d[0]) - 30, a[1] - 20, Math.max(a[0], b[0], d[0]) + 30, Math.max(b[1], d[1]) + 26]) + gores([[b[0] + s * 8, b[1] - 16], [b[0] - s * 10, b[1] - 14], [b[0] - s * 18, b[1]]], 2.5) + gores([[b[0] + s * 4, b[1] + 12], [b[0] - s * 14, b[1] + 6], [b[0] - s * 26, b[1] + 10]], 2.2) }));
-  const turun = (s) => lengan([x(s, 494), 366], [x(s, 516), 446], [x(s, 512), 540], [52, 54, 48], s);
+  const turun = (s) => o.penuh ? bebas(s, [x(s, 520), 446], [x(s, 514), 528], [0, 1], 'rileks') : lengan([x(s, 494), 366], [x(s, 516), 446], [x(s, 512), 540], [52, 54, 48], s);
+  // lengan lepas dengan telapak: e = siku, p = pergelangan, arah = arah jari
+  const bebas = (s, e, p, arah, jenis) => { const m = Math.hypot(...arah), u = arah.map((n) => n / m), l = Math.hypot(p[0] - e[0], p[1] - e[1]), v = [(p[0] - e[0]) / l, (p[1] - e[1]) / l];
+    return lengan([x(s, 494), 368], e, p, [52, 53, 40], s) + manset([[p[0] - v[0] * 12, p[1] - v[1] * 12], [p[0] + v[0] * 3, p[1] + v[1] * 3]], [44, 43]) + tanganLepas(p, u, s, jenis, s > 0 ? K : gelapkan(K, .1), o.kuku); };
+  if (GERAK[pose]) return GERAK[pose](o).map(([s, e, p, arah, jenis]) => bebas(s, [C + s * (e[0] * k), e[1]], [C + s * (p[0] * k), p[1]], [s * arah[0], arah[1]], jenis)).join('');
   if (pose === 'turun') return turun(-1) + turun(1);
   if (pose === 'genggam') {
     const G = gelapkan(K, .12);
@@ -280,12 +285,13 @@ function kacamata(o) {
 /** Semua pilihan yang dikenal, untuk memeriksa data dan dokumentasi. */
 export const PILIHAN = { muka: Object.keys(MUKA), hidung: Object.keys(HIDUNG), kumis: Object.keys(KUMIS), jenggot: Object.keys(JENGGOT), depan: Object.keys(DEPAN), belakang: Object.keys(BELAKANG), topi: Object.keys(TOPI),
   mata: ['besar', 'lentik', 'biasa', 'sayu', 'sipit', 'sipitL', 'bulat', 'lelah'], alis: ['tipis', 'sedang', 'tebal', 'lebat'], kacamata: ['kotak', 'bulat', 'kucing', 'turun', 'hitam'], badan: Object.keys(LEBAR), model: ['segi', 'silang', 'polos'], motif: ['bunga', 'titik', 'batik'],
-  pose: ['turun', 'genggam', 'peluk', 'angkat'], perut: Object.keys(PERUT), umur: [0, 1, 2], g: ['L', 'P'],
+  pose: ['turun', 'genggam', 'peluk', 'angkat', ...Object.keys(GERAK)], tubuh: ['setengah', 'penuh'], kaki: SIKAP, alas: ALAS, 'bawahan.jenis': BAWAHAN, 'bawahan.motif': ['bunga', 'titik', 'batik', 'garis', 'kotak', 'lurik'], perut: Object.keys(PERUT), umur: [0, 1, 2], g: ['L', 'P'],
   'baju.jenis': ['dinas', 'putih', 'kemeja', 'batik', 'koko', 'kaos', 'polo', 'jaket', 'jas', 'kebaya', 'daster'], 'baju.motif': ['bunga', 'titik', 'batik', 'garis', 'kotak', 'lurik'] };
 export const BARANG_POSE = { angkat: Object.keys(BARANG), peluk: Object.keys(PELUK) };
-const WARNA = ['kulit', 'rambut', 'iris', 'bibir', 'kain', 'ciput', 'bros', 'anting', 'kalung', 'kuku', 'idcard', 'selempang', 'sarung', 'syal', 'ikat', 'tusuk', 'jepit', 'logoTopi', 'warnaAlis', 'warnaBarang', 'warnaJenggot', 'warnaKaca', 'warnaKumis', 'warnaMotif', 'warnaTopi'];
+const WARNA = ['kulit', 'rambut', 'iris', 'bibir', 'kain', 'ciput', 'bros', 'anting', 'kalung', 'kuku', 'idcard', 'selempang', 'sarung', 'syal', 'ikat', 'tusuk', 'jepit', 'logoTopi', 'warnaAlis', 'warnaBarang', 'warnaJenggot', 'warnaKaca', 'warnaKumis', 'warnaMotif', 'warnaTopi', 'warnaAlas', 'kaus'];
 const WARNA_BAJU = ['warna', 'warnaMotif', 'warnaTulisan', 'bordir', 'celemek', 'dalam', 'dasi', 'lengan', 'pinggir', 'pita', 'rompi'];
-const KUNCI = new Set([...WARNA, ...Object.keys(PILIHAN).filter((k) => !k.includes('.')), 'nama', 'baju', 'barang', 'label', 'telinga', 'lirik', 'alisLurus', 'mulutKecil', 'tunas', 'gelapRahang', 'freckle', 'tahiLalat', 'pensilTelinga', 'cincin', 'balik', 'cahaya', 'potret']);
+const KUNCI = new Set([...WARNA, ...Object.keys(PILIHAN).filter((k) => !k.includes('.')), 'nama', 'baju', 'barang', 'label', 'telinga', 'lirik', 'alisLurus', 'mulutKecil', 'tunas', 'gelapRahang', 'freckle', 'tahiLalat', 'pensilTelinga', 'cincin', 'balik', 'cahaya', 'potret', 'bawahan', 'tinggi', 'fase', 'bayangan']);
+const KUNCI_BAWAHAN = new Set(['jenis', 'warna', 'motif', 'warnaMotif']);
 const KUNCI_BAJU = new Set([...WARNA_BAJU, 'jenis', 'motif', 'pendek', 'saku', 'pulpen', 'tulisan', 'pin']);
 /** Periksa data satu tokoh. Hasilnya daftar masalah, kosong bila beres. */
 export function periksa(o) {
@@ -294,6 +300,11 @@ export function periksa(o) {
   if (BARANG_POSE[o.pose]) o.barang ? cek(`barang untuk pose ${o.pose}`, o.barang, BARANG_POSE[o.pose]) : salah.push(`pose ${o.pose} butuh barang`);
   const warna = (k, v) => { if (v != null && !/^#[0-9a-f]{6}$/i.test(v)) salah.push(`${k}: warna "${v}" harus # dan enam angka heks`); };
   WARNA.forEach((k) => warna(k, o[k])); WARNA_BAJU.forEach((k) => warna(`baju.${k}`, o.baju?.[k])); if (o.cahaya) warna('cahaya', o.cahaya[0]);
+  ['warna', 'warnaMotif'].forEach((k) => warna(`bawahan.${k}`, o.bawahan?.[k]));
+  if (o.tinggi != null && !(o.tinggi >= .4 && o.tinggi <= 1.15)) salah.push('tinggi: harus 0.4 sampai 1.15');
+  if (o.fase != null && !(o.fase >= 0 && o.fase <= 1)) salah.push('fase: harus 0 sampai 1');
+  if (o.tubuh !== 'penuh') { for (const k of ['kaki', 'alas', 'warnaAlas', 'kaus', 'bawahan', 'tinggi', 'fase', 'bayangan']) if (o[k] != null) salah.push(`${k}: hanya untuk "tubuh": "penuh"`); if (['pinggang', 'ayun'].includes(o.pose)) salah.push(`pose ${o.pose}: hanya untuk "tubuh": "penuh"`); }
+  for (const k in o.bawahan ?? {}) if (!KUNCI_BAWAHAN.has(k)) salah.push(`bawahan.${k}: kunci tidak dikenal`);
   for (const k in o) if (!KUNCI.has(k)) salah.push(`${k}: kunci tidak dikenal`);
   for (const k in o.baju ?? {}) if (!KUNCI_BAJU.has(k)) salah.push(`baju.${k}: kunci tidak dikenal`);
   return salah;
@@ -303,6 +314,8 @@ export function periksa(o) {
 export function tokoh(o, lapisan = {}) {
   const salah = periksa(o); if (salah.length) throw new Error(`Tokoh ${o.nama ?? ''}: ${salah.join('; ')}`);
   o = { muka: 'lonjong', kulit: '#dd9d66', g: 'L', rambut: '#2b1c1c', umur: 0, warnaTopi: { topi: '#3f73c4', helm: '#3f8f5a', kerpus: '#5a6f9c' }[o.topi], ...o, baju: { jenis: 'kaos', warna: '#3f7fa8', ...o.baju } };
+  // Foto profil dan potongan muka selalu memakai badan setengah: yang terlihat hanya kepalanya.
+  if (o.tubuh === 'penuh' && !TT.KECIL && !TT.MUKA_SAJA) { o = lengkapi(o); TT.aturTinggi(940); }
   if (o.cahaya) TT.cahaya(...o.cahaya);
   const p = pas(o), hj = o.kain ? hijab(o) : null, tertutup = !!hj, turun = (o.pose ?? 'turun') === 'turun';
   const blk = (o.belakang ?? []).map((n) => BELAKANG[n](o)).join('');
@@ -310,9 +323,11 @@ export function tokoh(o, lapisan = {}) {
     + mata(o, 331, -1) + mata(o, 391, 1) + mulut(o) + (o.jenggot ? JENGGOT[o.jenggot](o.warnaJenggot ?? o.rambut, o) : '') + (o.jenggot === 'lebat' ? `<path d="M330,254Q361,236 394,252Q396,274 362,277Q330,276 330,254Z" fill="${gelapkan(o.kulit, .1)}" stroke="${T}" stroke-width="1.4"/>` + mulut(o) : '') + (o.kumis ? KUMIS[o.kumis](o.warnaKumis ?? o.rambut) : '');
   const atas = (o.depan ? DEPAN[o.depan](o, p) : '') + alis(o, 331, -1) + alis(o, 391, 1) + kacamata(o) + (o.topi ? TOPI[o.topi](o) : '')
     + (o.anting && !tertutup ? [-1, 1].map((s) => tik(C + s * (lebarDi(o.muka, 220) + 4), 226, 5, o.anting, 1.5)).join('') : '') + (o.jepit ? benda(hal([[412, 112], [430, 104], [434, 122], [416, 128]]), o.jepit, { w: 1.8, rim: 0 }) : '') + (o.pensilTelinga ? garis('M424,168L474,140', 8) + garis('M424,168L474,140', 5, '#f0b93a') : '') + (o.tahiLalat ? `<circle cx="392" cy="246" r="3" fill="${T}"/>` : '');
-  let isi = blk + badan(o) + (turun ? tangan(o) : '') + (hj ? hj[0] : '') + kep + atas + (hj ? hj[1] : '');
+  const kk = o.penuh ? bawah(o) : null;
+  let isi = (kk ? kk.belakang : '') + blk + (kk ? kk.kaki : '') + badan(o) + (turun ? tangan(o) : '') + (hj ? hj[0] : '') + kep + atas + (hj ? hj[1] : '');
   if (!turun) isi += tangan(o);
   isi += keringat(o.topi === 'caping' ? 452 : 446, 128);
+  if (kk) isi = kk.tempatkan(isi, !!lapisan.latar);
   if (o.balik) isi = `<g transform="translate(${2 * C} 0) scale(-1 1)">${isi}</g>`;
   return adegan({ nama: o.nama ?? '', latar: lapisan.latar, depan: lapisan.depan, tokoh: isi, potret: o.potret ?? (['koki', 'caping'].includes(o.topi) || (!hj && o.belakang?.includes('sanggul')) ? [226, 16, 270] : undefined) });
 }

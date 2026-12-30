@@ -1,14 +1,22 @@
 # 2d-character-zelva
 
-Skill Claude Code untuk menggambar tokoh 2D bergaya **komik tinta**: garis tinta bergoyang, goresan kuas, satu bayangan keras, cahaya tepi hangat, dan wajah yang ekspresif.
+Skill Claude Code untuk menggambar tokoh 2D bergaya **komik tinta**: garis tinta bergoyang, goresan kuas, satu bayangan keras, cahaya tepi hangat, dan wajah yang ekspresif. Bisa **setengah badan** atau **badan penuh**.
 
 ![Dua belas tokoh contoh](contoh/tokoh.png)
 
 Tokohnya dirakit dari data JSON menjadi SVG dan PNG tembus pandang. Gambarnya dihitung kode, jadi tidak memakai AI gambar, tidak perlu internet, dan data yang sama selalu memberi hasil yang sama.
 
-*A Claude Code skill that draws original 2D characters in an ink comic style. Characters are assembled from JSON into SVG and transparent PNG, with five matching expressions, profile photos, and painted backgrounds. Docs are in Indonesian.*
+*A Claude Code skill that draws original 2D characters in an ink comic style. Characters are assembled from JSON into SVG and transparent PNG, half-body or full-body, with five matching expressions, walk and run cycles, profile photos, and painted backgrounds. Docs are in Indonesian.*
 
 ## Hasil
+
+**Badan penuh** dengan bawahan, alas kaki, dan enam sikap kaki: berdiri, santai, jalan, lari, lompat, duduk.
+
+![Dua belas tokoh badan penuh](contoh/sebadan.png)
+
+**Siklus jalan dan lari** yang berulang, untuk animasi atau sprite game:
+
+![Delapan bingkai siklus jalan](contoh/langkah.png)
 
 **Lima ekspresi** (senang, netral, kesal, cemas, licik) dengan badan yang sama persis:
 
@@ -17,6 +25,10 @@ Tokohnya dirakit dari data JSON menjadi SVG dan PNG tembus pandang. Gambarnya di
 **Delapan latar bercat**:
 
 ![Delapan tokoh di delapan latar](contoh/adegan.jpg)
+
+Latar yang sama juga ada dalam ukuran tinggi untuk badan penuh:
+
+![Enam tokoh badan penuh di enam latar](contoh/adegan-penuh.jpg)
 
 **Foto profil** dengan garis lebih tebal, tetap terbaca di ukuran kecil:
 
@@ -42,12 +54,21 @@ Minta saja dengan kata biasa, misalnya:
 
 > Buatkan lima tokoh untuk game warung kopi: pemilik, barista, dua pelanggan tetap, dan tukang parkir. Pakai gaya zelva, dengan semua ekspresi.
 
+> Buat ibu berjilbab satu badan, sedang berjalan sambil membawa tas, lengkap dengan bingkai animasinya.
+
 Atau panggil langsung dengan `/2d-character-zelva`.
 
 ## Memakai tanpa Claude
 
 ```bash
+# setengah badan
 node scripts/gambar.mjs contoh/tokoh.json hasil --lembar --png
+
+# tokoh yang sama, badan penuh
+node scripts/gambar.mjs contoh/tokoh.json hasil-penuh --penuh --lembar --png
+
+# siklus jalan 12 bingkai
+node scripts/gambar.mjs contoh/sebadan.json hasil-jalan --tokoh pegawai --langkah 12 --png
 ```
 
 Satu tokoh ditulis seperti ini:
@@ -65,22 +86,40 @@ Satu tokoh ditulis seperti ini:
 }
 ```
 
+Untuk badan penuh, tambahkan `"tubuh": "penuh"`. Bawahan dan alas kaki yang tidak ditulis dipilihkan menurut bajunya:
+
+```json
+{
+  "penyambut": {
+    "g": "P", "muka": "hati", "kain": "#e0a63c",
+    "baju": { "jenis": "kemeja", "warna": "#6e4a92" },
+    "tubuh": "penuh", "kaki": "berdiri", "pose": "sapa",
+    "bawahan": { "jenis": "rok", "warna": "#4a4668" }, "alas": "sandal"
+  }
+}
+```
+
 | Pilihan | Guna |
 |---|---|
 | `--tokoh a,b` | hanya tokoh tertentu |
 | `--eks semua` | semua ekspresi, atau sebutkan: `senang,kesal` |
+| `--penuh` | gambar badan penuh, tanpa mengubah data |
+| `--kaki duduk` | badan penuh dengan sikap kaki tertentu |
+| `--langkah 12` | siklus jalan atau lari, 4 sampai 24 bingkai |
 | `--latar kantor` | tambahkan latar |
 | `--foto` | juga buat foto profil persegi |
 | `--png` | simpan PNG selain SVG |
-| `--lebar 1440` | lebar PNG adegan, bawaan 1080 |
+| `--lebar 1440` | lebar PNG, bawaan 1080 |
 | `--lembar` | satu lembar berisi semua gambar untuk diperiksa |
 | `--pilihan` | cetak semua nilai yang bisa dipakai |
+
+Kanvasnya 720x520 untuk setengah badan dan 720x940 untuk badan penuh.
 
 Semua kunci JSON dijelaskan di [referensi/data.md](referensi/data.md).
 
 ## Semua pilihan
 
-Bentuk muka, rambut, topi, jilbab, baju, motif, dan barang yang tersedia:
+Bentuk muka, rambut, topi, jilbab, baju, motif, dan barang yang tersedia. Bawahan, alas kaki, dan sikap kaki ada di [referensi/data.md](referensi/data.md#badan-penuh).
 
 ![Lembar semua pilihan](referensi/pilihan.jpg)
 
@@ -89,9 +128,11 @@ Bentuk muka, rambut, topi, jilbab, baju, motif, dan barang yang tersedia:
 ```
 SKILL.md              petunjuk untuk Claude: cara kerja, ciri gaya, cara menambah bagian
 referensi/            daftar data tokoh dan gambar semua pilihan
-contoh/               tokoh.json dan hasil gambarnya
+contoh/               tokoh.json (setengah badan), sebadan.json (badan penuh), dan hasil gambarnya
 scripts/gambar.mjs    perintah utama
 scripts/rakit.mjs     perakit tokoh: muka, rambut, baju, tangan, barang
+scripts/bawah.mjs     badan penuh: bawahan, kaki, alas kaki, telapak tangan
+scripts/kain.mjs      warna dan motif kain
 scripts/kucing.mjs    kucing dalam tiga warna
 scripts/latar.mjs     latar bercat
 scripts/tinta.mjs     dasar gaya: garis, goresan, bayangan, cahaya tepi
@@ -100,7 +141,9 @@ scripts/geometri.mjs  kurva dan bentuk dasar
 
 ## Batasan
 
-- Tokoh hanya setengah badan dan menghadap depan. Belum ada seluruh badan, tampak samping, atau animasi.
+- Badan dan wajah selalu menghadap depan, juga saat berjalan. Belum ada tampak samping atau belakang.
+- Animasinya berupa rangkaian gambar jalan dan lari, bukan video. Kucing belum bisa berjalan.
+- Pada latar tinggi, sebagian benda di pinggir terpotong.
 - Jangan menempel banyak SVG langsung dalam satu halaman HTML, karena id di dalamnya bertabrakan. Pakai `<img>` atau PNG.
 - Baju, penutup kepala, dan barangnya bernuansa Indonesia. Bagian lain bisa ditambahkan di `scripts/rakit.mjs`.
 

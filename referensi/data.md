@@ -50,11 +50,29 @@ Semua kunci boleh dikosongkan. Warna ditulis `#rrggbb`. Kunci bertanda (1) diisi
 ## Tangan
 | `pose` | `barang` |
 |---|---|
-| `turun` (bawaan), `genggam` | tidak perlu |
+| `turun` (bawaan), `genggam`, `sapa`, `tunjuk`, `sorak` | tidak perlu |
+| `pinggang`, `ayun` (hanya badan penuh) | tidak perlu |
 | `angkat` | `hp` `kunci` `obeng` `sutil` `sendok` `gunting` `peluit` `buku` `amplop` `uang` `kopi` `kamera` `mik` `bunga` `palu` `kipas` `suntik` `termos` `madu` `stabilo` `pensil` `stempel` `kapur` `kunciRumah` `sisir` |
 | `peluk` | `map` (isi teks lewat `label`) `clip` `kardus` `laptop` `gorengan` `keranjang` `nasi` `buku` `kain` `kue` `orgen` `pasir` `tas` |
 
 Pada `angkat`, tangan satunya bisa memegang `perut`: `kerupuk` `teh` `mangga` `sayur` `kalkulator` `uangKecil` `bola` `boneka`. `warnaBarang` mengganti warna sebagian barang, `kuku` warna kuku, `cincin` (1) untuk pose `genggam`.
+
+## Badan penuh
+Semua kunci di bawah ini hanya berlaku bersama `"tubuh": "penuh"`.
+
+| Kunci | Isi |
+|---|---|
+| `tubuh` | `setengah` (bawaan) `penuh` |
+| `kaki` | `berdiri` (bawaan) `santai` `jalan` `lari` `lompat` `duduk` (dengan bangku) |
+| `bawahan.jenis` | `celana` `pendek` `rok` `rokPendek` `sarung` `jarik` `terusan` (gamis atau daster, warna dan motif ikut baju) |
+| `bawahan.warna`, `bawahan.motif`, `bawahan.warnaMotif` | motif sama dengan `baju.motif` |
+| `alas`, `warnaAlas` | `sepatu` `pantofel` `boot` `selop` `sandal` `nyeker` |
+| `kaus` | warna kaus kaki, untuk `sepatu` |
+| `tinggi` | pengali tinggi 0.4 sampai 1.15, bawaan 1 (badan `anak` 0.82) |
+| `fase` | 0 sampai 1, posisi dalam siklus `jalan` atau `lari` |
+| `bayangan` | `1` atau `0`; bawaannya hanya muncul bila ada latar |
+
+Pose tangan bawaan mengikuti kaki: `ayun` untuk `jalan` dan `lari`, `sorak` untuk `lompat`, `turun` untuk lainnya. `sarung` di bagian Badan adalah kain di bahu; sarung yang dipakai ditulis `"bawahan": { "jenis": "sarung" }`.
 
 ## Gambar
 | Kunci | Isi |

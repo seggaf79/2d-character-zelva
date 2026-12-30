@@ -3,6 +3,8 @@
 import { limb, runcing, tertutup } from './geometri.mjs';
 let bibit = 7; export const acak = () => (bibit = (bibit * 16807) % 2147483647) / 2147483647; export const ra = (a, b) => a + (b - a) * acak();
 export const T = '#1b1420'; export let KECIL = false; let RIM = '#ffb45a', ARAH = 1; export const cahaya = (warna, arah) => { RIM = warna; ARAH = arah; };
+/** Tinggi kanvas: 520 setengah badan, 940 badan penuh. */
+export let TINGGI = 520; export const aturTinggi = (n) => { TINGGI = n; };
 export const hal = (p) => tertutup(p, 12); export { limb };
 let nid = 0; export const defs = [];
 export const garis = (d, w = 1.7, c = T) => KECIL && w < 1.5 ? '' : `<path d="${d}" fill="none" stroke="${c}" stroke-width="${KECIL ? w * 1.5 : w}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -13,7 +15,7 @@ export function benda(d, warna, { w = 2, tik = 0, kotak = [0, 0, 720, 520], sudu
   const id = `c${nid++}`; defs.push(`<clipPath id="${id}"><path d="${d}"/></clipPath>`);
   if (rim) defs.push(`<mask id="m${id}"><path d="${d}" fill="#fff"/><path d="${d}" fill="#000" transform="translate(${-rim * ARAH} ${rim * .55})"/></mask>`);
   let t = ''; for (let i = 0; i < tik; i++) { const x = ra(kotak[0], kotak[2]), y = ra(kotak[1], kotak[3]), a = (sudut + ra(-22, 22)) * Math.PI / 180, l = ra(.5, 1) * pj; t += `M${x.toFixed(1)},${y.toFixed(1)}q${(Math.cos(a) * l * .5 + ra(-1, 1)).toFixed(1)},${(Math.sin(a) * l * .5).toFixed(1)} ${(Math.cos(a) * l).toFixed(1)},${(Math.sin(a) * l).toFixed(1)}`; }
-  return `<path d="${d}" fill="${warna}"/><g clip-path="url(#${id})">${bayang ? `<path d="${bayang}" fill="${gelap}" opacity=".42"/>` : ''}${isi}${t ? garis(t, tikW, T) : ''}</g>${rim ? `<rect width="720" height="520" fill="${RIM}" mask="url(#m${id})"/>` : ''}${garis(d, w)}`;
+  return `<path d="${d}" fill="${warna}"/><g clip-path="url(#${id})">${bayang ? `<path d="${bayang}" fill="${gelap}" opacity=".42"/>` : ''}${isi}${t ? garis(t, tikW, T) : ''}</g>${rim ? `<rect width="720" height="${TINGGI}" fill="${RIM}" mask="url(#m${id})"/>` : ''}${garis(d, w)}`;
 }
 export const jari = (pts, ws, w, rim = 2.2) => benda(limb(pts, ws, 'round', 'round'), w, { w: 1.9, rim, tik: 0 });
 export let EKS = 'netral', MUKA_SAJA = false;
@@ -24,7 +26,7 @@ export let POLA = POLA_EKSPRESI[EKS], sipit = DAFTAR_SIPIT[EKS];
 /** Mulai gambar baru di proses yang sama. Benih yang sama membuat goresan badan sama di semua ekspresi. */
 export function atur({ eks = 'netral', kecil = false, muka = false, benih = 7 }) {
   EKS = eks; KECIL = kecil; MUKA_SAJA = muka; POLA = POLA_EKSPRESI[eks]; sipit = DAFTAR_SIPIT[eks];
-  bibit = benih; nid = 0; defs.length = 0; cahaya('#ffd98a', 1);
+  bibit = benih; nid = 0; defs.length = 0; TINGGI = 520; cahaya('#ffd98a', 1);
 }
 export const keringat = (x, y) => EKS === 'cemas' ? `<path d="M${x},${y}q13,20 0,27q-13,-7 0,-27Z" fill="#8fd6ee" stroke="${T}" stroke-width="2"/><path d="M${x - 3},${y + 15}q0,5 3,7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>` : '';
 /** Mata tertutup karena tersenyum. */
@@ -32,8 +34,8 @@ export const mataSenyum = (cx, y, l) => gores([[cx - l, y + 6], [cx, y - 7], [cx
 export const aman = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 /** Pembungkus SVG. `latar` di belakang tokoh, `depan` di depannya. potret = [x, y, sisi] potongan untuk foto profil. */
 export function adegan({ nama = '', latar = '', tokoh, depan = '', potret = [231, 46, 260] }) {
-  const [x, y, n] = potret, kotak = KECIL ? `${x} ${y} ${n} ${n}` : MUKA_SAJA ? '232 56 256 248' : '0 0 720 520';
+  const [x, y, n] = potret, kotak = KECIL ? `${x} ${y} ${n} ${n}` : MUKA_SAJA ? '232 56 256 248' : `0 0 720 ${TINGGI}`;
   // Goyang: garis bergetar seperti tangan. Butir: bintik halus seperti kertas, hanya di atas gambar.
-  const goyang = `<filter id="goyang" filterUnits="userSpaceOnUse" x="-30" y="-30" width="780" height="600" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".016" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="6" xChannelSelector="R" yChannelSelector="G" result="g"/>${KECIL ? '' : '<feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="3"/><feColorMatrix values="0 0 0 0 .1  0 0 0 0 .06  0 0 0 0 .12  .34 0 0 0 -.12"/><feComposite in2="g" operator="in" result="b"/><feMerge><feMergeNode in="g"/><feMergeNode in="b"/></feMerge>'}</filter>`;
+  const goyang = `<filter id="goyang" filterUnits="userSpaceOnUse" x="-30" y="-30" width="780" height="${TINGGI + 80}" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".016" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="6" xChannelSelector="R" yChannelSelector="G" result="g"/>${KECIL ? '' : '<feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="3"/><feColorMatrix values="0 0 0 0 .1  0 0 0 0 .06  0 0 0 0 .12  .34 0 0 0 -.12"/><feComposite in2="g" operator="in" result="b"/><feMerge><feMergeNode in="g"/><feMergeNode in="b"/></feMerge>'}</filter>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${kotak}" role="img" aria-label="${aman(nama)}"><defs>${goyang}${defs.join('')}</defs>${latar}<g filter="url(#goyang)">${tokoh}${depan}</g></svg>`;
 }
